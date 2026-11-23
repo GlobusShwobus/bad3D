@@ -33,7 +33,7 @@ GPUDescriptorStager::GPUDescriptorStager(
 
 void GPUDescriptorStager::stage_descriptors(UINT root_parameter_index, UINT offset, UINT num_descriptors, const D3D12_CPU_DESCRIPTOR_HANDLE begin)
 {
-	if (num_descriptors > mNumDescriptorsPerHeap || root_parameter_index >= Globals::ROOT_PARAMETER_LIMIT)
+	if (num_descriptors > mNumDescriptorsPerHeap || root_parameter_index >= Config::ROOT_PARAMETER_LIMIT)
 		throw std::bad_alloc{};
 
 	DescriptorTableEntry& descriptorTableCache = mTableCache[root_parameter_index];
@@ -194,7 +194,7 @@ void GPUDescriptorStager::reset()
 	mStaleDescriptorTableBitMap = 0;
 
 	// reset the table cache
-	for (int i = 0; i < Globals::ROOT_PARAMETER_LIMIT; i++)
+	for (int i = 0; i < Config::ROOT_PARAMETER_LIMIT; i++)
 		mTableCache[i].Reset();
 }
 

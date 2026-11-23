@@ -87,7 +87,7 @@ void RootSignature::deserialized_info_extraction(const Microsoft::WRL::ComPtr<ID
 
 	const D3D12_ROOT_SIGNATURE_DESC1& desc = versioned->Desc_1_1;
 
-	if (desc.NumParameters > Globals::ROOT_PARAMETER_LIMIT)
+	if (desc.NumParameters > Config::ROOT_PARAMETER_LIMIT)
 		throw std::invalid_argument{ "invalid root parameter count" };
 
 
@@ -217,7 +217,7 @@ SerializedRootSignatureProduct RootSignatureBuilder::build(ID3D12Device* device,
 		D3D12_ROOT_PARAMETER1 root_parameter1 = param.param;
 
 		if (root_parameter1.ParameterType == D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE) {
-			assert(param.table_index != Globals::NOT_ROOT_TABLE);
+			assert(param.table_index != Config::NOT_A_ROOT_TABLE);
 			const auto& range = mRanges[param.table_index];
 			root_parameter1.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(range.size());
 			root_parameter1.DescriptorTable.pDescriptorRanges = range.data();
@@ -260,11 +260,11 @@ SerializedRootSignatureProduct RootSignatureBuilder::build(ID3D12Device* device,
 
 UINT RootSignatureBuilder::add_param(const D3D12_ROOT_PARAMETER1& param, UINT index)
 {
-	if (mParams.size() >= Globals::ROOT_PARAMETER_LIMIT)
+	if (mParams.size() >= Config::ROOT_PARAMETER_LIMIT)
 		throw std::length_error{ "more than 32 root parameters (bitmask limit)" };
 
 	const UINT param_cost = parameter_dword_cost(param);
-	if (mDwordCost + param_cost > Globals::ROOT_DWORD_LIMIT)
+	if (mDwordCost + param_cost > Config::ROOT_DWORD_LIMIT)
 		throw std::length_error{ "root signature exceeds 64 DWORDs" };
 
 	mDwordCost += param_cost;

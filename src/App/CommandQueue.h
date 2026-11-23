@@ -22,11 +22,6 @@ public:
 	CommandQueue(ID3D12Device4* device, D3D12_COMMAND_LIST_TYPE type);
 	~CommandQueue();
 
-	CommandQueue(const CommandQueue&) = delete;
-	CommandQueue& operator=(const CommandQueue&) = delete;
-	CommandQueue(CommandQueue&&) noexcept = delete;
-	CommandQueue& operator=(CommandQueue&&) noexcept = delete;
-
 	void submit(std::unique_ptr<CommandList> list);
 
 	UINT64 execute();

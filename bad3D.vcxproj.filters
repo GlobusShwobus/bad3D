@@ -33,7 +33,7 @@
     <ClCompile Include="src\D3D12\EasyDirectXUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Events.cpp">
+    <ClCompile Include="src\App\WindowEvents.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\App\GraphicsDevice.cpp">
@@ -104,7 +104,7 @@
     <ClInclude Include="src\D3D12\IndexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Events.h">
+    <ClInclude Include="src\App\WindowEvents.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\App\GraphicsDevice.h">
@@ -120,9 +120,6 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\D3D12\GPUResource.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\App\InputCodes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\D3D12\GPUResourceBumpAllocator.h">
@@ -158,10 +155,10 @@
     <ClInclude Include="src\D3D12\DescriptorPageAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\Globals.h">
+    <ClInclude Include="src\D3D12\ResourceStateTracker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\ResourceStateTracker.h">
+    <ClInclude Include="src\App\Config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -172,5 +169,8 @@
     <FxCompile Include="hlsl\DemoCube2PS.hlsl">
       <Filter>Header Files</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="src\TODO.txt" />
   </ItemGroup>
 </Project>

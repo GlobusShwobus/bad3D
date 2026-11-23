@@ -48,10 +48,6 @@ Microsoft::WRL::ComPtr<ID3D12Resource> copy_buffer_to_resource_and_get_intermedi
 	UINT64                      data_size_in_bytes
 );
 
-Microsoft::WRL::ComPtr<IDXGIFactory4> create_debug_factory() noexcept;
-
-Microsoft::WRL::ComPtr<IDXGIAdapter4> find_adapter(IDXGIFactory4* factory, bool use_warp) noexcept;
-
 bool check_feature_support(IDXGIFactory4* factory, DXGI_FEATURE feature) noexcept;
 
 void throw_error_code_translation(DWORD error_code);
@@ -61,8 +57,3 @@ inline void execute_and_test_hresult(HRESULT hr)
 	if (FAILED(hr))
 		throw_error_code_translation(static_cast<DWORD>(hr));
 }
-
-template <typename TypeRect>
-constexpr auto rect_width(const TypeRect& rect) noexcept { return rect.right - rect.left; }
-template <typename TypeRect>
-constexpr auto rect_height(const TypeRect& rect) noexcept { return rect.bottom - rect.top; }

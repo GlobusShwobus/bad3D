@@ -1,10 +1,10 @@
-#include "App/Events.h"
+#include "App/WindowEvents.h"
 
 #include "App/badWin32.h"
 
-bool Events::pump_events() noexcept
+void Win32EventPump::pump_events() noexcept
 {
-    double delta = mClock.delta();
+    double delta = mTimer.delta();
     reset_logical_events(delta);
 
     MSG msg = {};
@@ -12,11 +12,9 @@ bool Events::pump_events() noexcept
     {
         if (msg.message == WM_QUIT)
         {
-            mState.system().exit();
+            mEvents.window().close();
             break;
         }
         DispatchMessage(&msg);
     }
-
-    return !mState.system().is_system_quit();
 }

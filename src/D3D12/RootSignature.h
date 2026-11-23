@@ -7,7 +7,7 @@
 #include <d3d12.h>
 #include <d3dcompiler.h>
 
-#include "D3D12/Globals.h"
+#include "App/Config.h"
 
 struct SerializedRootSignatureProduct
 {
@@ -49,7 +49,7 @@ protected:
 private:
 	Microsoft::WRL::ComPtr<ID3D12RootSignature> mRootSig;
 
-	UINT mNumDescriptorsPerTable[Globals::ROOT_PARAMETER_LIMIT];
+	UINT mNumDescriptorsPerTable[Config::ROOT_PARAMETER_LIMIT];
 	UINT mDescriptorTableBitMap;
 	UINT mSamplerTableBitMap;
 
@@ -81,7 +81,7 @@ public:
 	}
 
 	UINT max_signature_cost() const noexcept {
-		return Globals::ROOT_DWORD_LIMIT;
+		return Config::ROOT_DWORD_LIMIT;
 	}
 
 	bool is_limit_reached() const noexcept {
@@ -92,7 +92,7 @@ public:
 
 protected:
 
-	UINT add_param(const D3D12_ROOT_PARAMETER1& param, UINT index = Globals::NOT_ROOT_TABLE);
+	UINT add_param(const D3D12_ROOT_PARAMETER1& param, UINT index = Config::NOT_A_ROOT_TABLE);
 
 private:
 

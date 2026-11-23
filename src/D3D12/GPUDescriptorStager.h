@@ -9,7 +9,7 @@
 #include <wrl/client.h>
 
 #include "Tools/ViewPtr.h"
-#include "D3D12/Globals.h"
+#include "App/Config.h"
 
 class CommandList;
 class RootSignature;
@@ -83,7 +83,7 @@ private:
     std::unique_ptr<D3D12_CPU_DESCRIPTOR_HANDLE[]> mHandleCache;
 
     // root signature representation
-    DescriptorTableEntry mTableCache[Globals::ROOT_PARAMETER_LIMIT];
+    DescriptorTableEntry mTableCache[Config::ROOT_PARAMETER_LIMIT];
     uint32_t mDescriptorTableBitMap;
 
     // bitmap of descriptors that need to be updated

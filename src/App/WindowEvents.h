@@ -1,7 +1,14 @@
 #pragma once
 
 #include "Tools/Stopwatch.h"
-#include "App/InputCodes.h"
+
+enum class MouseButtonType : unsigned int
+{
+    Left,
+    Right,
+    Middle,
+    Count
+};
 
 class ClockState
 {
@@ -34,11 +41,11 @@ class WindowState
 public:
 
     constexpr WindowState() noexcept
-        :mWidth(0), mHeight(0), mEvent(false)
+        :mWidth(0), mHeight(0), mResizeEvent(false), mWindowClose(false)
     {}
 
     constexpr bool is_resized() const noexcept {
-        return mEvent; 
+        return mResizeEvent;
     }
 
     constexpr int width() const noexcept { 
@@ -49,39 +56,28 @@ public:
     }
 
     constexpr void resize(int w, int h) noexcept { 
-        mEvent = true;
+        mResizeEvent = true;
         mWidth = w; 
         mHeight = h;
     }
 
     constexpr void reset() noexcept { 
-        mEvent = false; 
+        mResizeEvent = false;
+    }
+
+    constexpr bool is_window_closed() const noexcept {
+        return mWindowClose;
+    }
+
+    constexpr bool close() noexcept {
+        return mWindowClose = true;
     }
 
 private:
     int mWidth;
     int mHeight;
-    bool mEvent;
-};
-
-class SystemState
-{
-public:
-
-    constexpr SystemState() noexcept
-        :mSysQuit(false)
-    {}
-
-    constexpr bool is_system_quit() const noexcept { 
-        return mSysQuit; 
-    }
-
-    constexpr bool exit() noexcept { 
-        return mSysQuit = true; 
-    }
-
-private:
-    bool mSysQuit;
+    bool mResizeEvent;
+    bool mWindowClose;
 };
 
 class KeyboardState
@@ -260,82 +256,72 @@ private:
     MouseButton mButton;
 };
 
-class AppState
-{
-    // the question might be why... because fuck you it works sexily
-public:
-
-    constexpr AppState() noexcept = default;
-
-    constexpr const ClockState& clock() const noexcept { 
-        return mClock; 
-    }
-    constexpr ClockState& clock() noexcept {
-        return mClock;
-    }
-
-    constexpr const WindowState& window() const noexcept {
-        return mWindow; 
-    }
-    constexpr WindowState& window() noexcept {
-        return mWindow;
-    }
-
-    constexpr const SystemState& system() const noexcept { 
-        return mSystem;
-    }
-    constexpr SystemState& system() noexcept {
-        return mSystem;
-    }
-
-    constexpr const KeyboardState& keyboard() const noexcept {
-        return mKeys; 
-    }
-    constexpr KeyboardState& keyboard() noexcept {
-        return mKeys;
-    }
-
-    constexpr const MouseState& mouse() const noexcept {
-        return mMouse;  
-    }
-    constexpr MouseState& mouse() noexcept {
-        return mMouse;  
-    }
-
-private:
-
-    ClockState mClock;
-    WindowState mWindow;
-    SystemState mSystem;
-    KeyboardState mKeys;
-    MouseState mMouse;
-};
-
 class Events
 {
 public:
 
-    bool pump_events() noexcept;
+    Events() noexcept = default;
 
-    constexpr const AppState& get_state() const noexcept {
-        return mState; 
+    const ClockState& clock() const noexcept { 
+        return mClock; 
+    }
+    ClockState& clock() noexcept {
+        return mClock;
     }
 
-    constexpr AppState& get_state() noexcept {
-        return mState; 
+    const WindowState& window() const noexcept {
+        return mWindow; 
     }
+    WindowState& window() noexcept {
+        return mWindow;
+    }
+
+    const KeyboardState& keyboard() const noexcept {
+        return mKeys; 
+    }
+    KeyboardState& keyboard() noexcept {
+        return mKeys;
+    }
+
+    const MouseState& mouse() const noexcept {
+        return mMouse;  
+    }
+    MouseState& mouse() noexcept {
+        return mMouse;  
+    }
+
+private:
+    ClockState mClock;
+    WindowState mWindow;
+    KeyboardState mKeys;
+    MouseState mMouse;
+};
+
+class Win32EventPump
+{
+public:
+
+    const Events& events() const noexcept {
+        return mEvents;
+    }
+
+    Events& events() noexcept {
+        return mEvents;
+    }
+
+    void pump_events() noexcept;
 
 protected:
 
     void reset_logical_events(double delta) noexcept
     {
-        mState.clock().update(delta);
-        mState.window().reset();
-        mState.mouse().hover().update(delta);
-        mState.mouse().wheel().reset();
+        mEvents.clock().update(delta);
+        mEvents.window().reset();
+        mEvents.mouse().hover().update(delta);
+        mEvents.mouse().wheel().reset();
     }
 
 private:
-    Stopwatch mClock;
-    AppState mState;
+    Stopwatch mTimer;
+    Events mEvents;
 };

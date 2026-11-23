@@ -6,7 +6,6 @@
 
 #include "App/GraphicsDevice.h"
 #include "App/RenderWindow.h"
-#include "App/Events.h"
 #include <DirectXMath.h>
 
 #include "D3D12/EasyDirectX.h"
@@ -17,7 +16,7 @@
 void find_centered_pos(UINT client_width, UINT client_height, UINT& xOut, UINT& yOut);
 HRESULT enable_GPU_debug_layer();
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
+static int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
 
 	// Windows 10 Creators update adds Per Monitor V2 DPI awareness context.
@@ -31,18 +30,29 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	UINT x, y;
 	find_centered_pos(1280, 720, x,y);
 
-	RENDER_WINDOW_DESC window_desc = { L"Memes", hInstance, x, y, 1280,720 };
+	RenderWindowInitSettings window_desc = {};
+	window_desc.register_name = L"RenderWindow";
+	window_desc.window_name = L"Window";
+	window_desc.hInstance = hInstance;
+	window_desc.cX = x;
+	window_desc.cY = y;
+	window_desc.cWidth = 1280;
+	window_desc.cHeight = 720;
+
 
 	try {
-		Events events;
-		GraphicsDevice device;
-		RenderWindow window(events.get_state(), device, window_desc);
+		GFX::DeviceEasyRAII device(false);
 
-		DemoCube2 demo(events.get_state());
+		Win32EventPump event_pump;
+
+		RenderWindow window(event_pump.events(), window_desc);
+
+		DemoCube2 demo(event_pump.get_state());
 		demo.load_content(&device, &window);
 
-		while (events.pump_events())
+		while (event_pump.pump_events())
 		{
+			const auto& events = event_pump.events()
 
 			demo.on_update(); // the demo's on_update() method should always be independent from graphics operations.
 						      // if it does do maybe some compute / copy work for special logic, it must then handle sync itself using device given queues
