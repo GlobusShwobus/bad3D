@@ -171,8 +171,7 @@ dxgi.lib
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\App\WindowEvents.cpp" />
-    <ClCompile Include="src\App\GraphicsDevice.cpp" />
+    <ClCompile Include="src\App\Device.cpp" />
     <ClCompile Include="src\App\RenderWindow.cpp" />
     <ClCompile Include="src\badMain.cpp" />
     <ClCompile Include="src\App\CommandQueue.cpp" />
@@ -189,14 +188,14 @@ dxgi.lib
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\App\badWin32.h" />
-    <ClInclude Include="src\App\WindowEvents.h" />
+    <ClInclude Include="src\App\SystemStateTypes.h" />
     <ClInclude Include="src\App\Config.h" />
     <ClInclude Include="src\D3D12\GPUDescriptorStager.h" />
     <ClInclude Include="src\D3D12\GPUResourceAlloc.h" />
     <ClInclude Include="src\D3D12\DescriptorPageAllocator.h" />
     <ClInclude Include="src\D3D12\DescriptorAlloc.h" />
     <ClInclude Include="src\D3D12\FenceView.h" />
-    <ClInclude Include="src\App\GraphicsDevice.h" />
+    <ClInclude Include="src\App\Device.h" />
     <ClInclude Include="src\App\RenderWindow.h" />
     <ClInclude Include="src\D3D12\GPUResource.h" />
     <ClInclude Include="src\D3D12\GPUResourceBumpAllocator.h" />
@@ -218,7 +217,7 @@ dxgi.lib
     <ClInclude Include="src\Model\Mesh.h" />
     <ClInclude Include="src\Tools\Random.h" />
     <ClInclude Include="src\Tools\ViewPtr.h" />
-    <ClInclude Include="src\Tools\Stopwatch.h" />
+    <ClInclude Include="src\Tools\SystemClock.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="hlsl\DemoCube2VS.hlsl">

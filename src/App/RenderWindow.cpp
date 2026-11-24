@@ -6,14 +6,13 @@
 #include "D3D12/EasyDirectXUtils.h"
 
 #include "App/CommandQueue.h"
-#include "App/GraphicsDevice.h"
+#include "App/Device.h"
 
 //#include "D3D12/CommandList.h"
 
 using namespace Config;
 
 RenderWindow::RenderWindow(
-	Events& events,
 	RenderWindowInitSettings desc
 )
 	:mTearing(false)
@@ -22,7 +21,6 @@ RenderWindow::RenderWindow(
 	, mWindowRect{ UNKNOWN_LONG,UNKNOWN_LONG,UNKNOWN_LONG,UNKNOWN_LONG }
 	, mWindowStyle(UNKNOWN_LONG)
 	, mWindowFullscreen(false)
-	, mWindowEvents(events)
 	, mRTVHandles{ UNKNOWN_INT32 }
 	, mRTVStride(UNKNOWN_INT32)
 	, mBackBufferSignal{ UNKNOWN_INT64 }
@@ -35,12 +33,12 @@ RenderWindow::RenderWindow(
 		throw std::invalid_argument("invalid window args");
 
 	// check for graphics device
-	auto device = GFX::get_device();
+	auto device = Device::get_device();
 	if (!device)
 		throw std::runtime_error{ "nullptr" };
 
 	// check for command queue
-	auto command_queue_view = GFX::get_direct_queue();
+	auto command_queue_view = Device::get_direct_queue();
 	if (!command_queue_view)
 		throw std::runtime_error{ "nullptr" };
 
@@ -168,7 +166,7 @@ RenderWindow::RenderWindow(
 
 RenderWindow::~RenderWindow()
 {
-	auto command_queue_view = GFX::get_direct_queue();
+	auto command_queue_view = Device::get_direct_queue();
 	if (command_queue_view) // not 100% sure. it should never ever happen to begin with but ye c++
 		command_queue_view->flush();
 }
@@ -196,7 +194,7 @@ uint64_t RenderWindow::present(uint64_t signal_value)
 void RenderWindow::resize(uint32_t client_width, uint32_t client_height)
 {
 	// before resizing and updating the back buffers and back buffer info, flush the queue for any residual references to the data
-	auto command_queue = GFX::get_direct_queue();
+	auto command_queue = Device::get_direct_queue();
 	command_queue->flush();
 
 	// swap chain will throw if the refcount for back buffers > 1, since the originals are in the swap chain and renderwindow just stores references to them
@@ -230,6 +228,8 @@ void RenderWindow::resize(uint32_t client_width, uint32_t client_height)
 
 	// update back buffer handles
 	update_back_buffers();
+
+	mWindowState.reset();
 }
 
 void RenderWindow::toggle_fullscreen(bool mode)
@@ -290,62 +290,15 @@ LRESULT RenderWindow::on_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 		{
 		case WM_DESTROY:
 			PostQuitMessage(0);
-			mWindowEvents.window().close();
+			mWindowState.close();
 			break;
 
 		case WM_SIZE:
 
-			if (wParam != SIZE_MINIMIZED)
-			{
-				mWindowEvents.window().resize(LOWORD(lParam), HIWORD(lParam));
+			if (wParam != SIZE_MINIMIZED) {
+				mWindowState.resize(LOWORD(lParam), HIWORD(lParam));
 			}
 			break;
-
-		case WM_SYSKEYDOWN:
-		case WM_KEYDOWN:
-			mWindowEvents.keyboard().set_down(wParam);
-			break;
-
-		case WM_SYSKEYUP:
-		case WM_KEYUP:
-			mWindowEvents.keyboard().set_up(wParam);
-			break;
-
-		case WM_LBUTTONDOWN:
-			mWindowEvents.mouse().button().set_down(MouseButtonType::Left);
-			break;
-		case WM_LBUTTONUP:
-			mWindowEvents.mouse().button().set_up(MouseButtonType::Left);
-			break;
-		case WM_RBUTTONDOWN:
-			mWindowEvents.mouse().button().set_down(MouseButtonType::Right);
-			break;
-		case WM_RBUTTONUP:
-			mWindowEvents.mouse().button().set_up(MouseButtonType::Right);
-			break;
-		case WM_MBUTTONDOWN:
-			mWindowEvents.mouse().button().set_down(MouseButtonType::Middle);
-			break;
-		case WM_MBUTTONUP:
-			mWindowEvents.mouse().button().set_up(MouseButtonType::Middle);
-			break;
-			//case WM_XBUTTONDOWN:
-			//case WM_XBUTTONUP:
-		case WM_MOUSEWHEEL:
-			mWindowEvents.mouse().wheel().set(GET_WHEEL_DELTA_WPARAM(wParam), WHEEL_DELTA);
-			break;
-		case WM_MOUSEMOVE:
-		{
-			int nx = ((int)(short)LOWORD(lParam));
-			int ny = ((int)(short)HIWORD(lParam));
-			int cx = mWindowEvents.mouse().position().x();
-			int cy = mWindowEvents.mouse().position().y();
-
-			if (nx != cx || ny != cy) // because windows can generate WM_MOUSEMOVE even when mouse seems stationary
-				mWindowEvents.mouse().hover().reset();
-			mWindowEvents.mouse().position().set(nx, ny);
-		}
-		break;
 
 		default:
 			break; // default breaks switch and goes to DefWindowProc
@@ -356,7 +309,7 @@ LRESULT RenderWindow::on_message(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 void RenderWindow::update_back_buffers()
 {
-	auto device = GFX::get_device();
+	auto device = Device::get_device();
 	D3D12_CPU_DESCRIPTOR_HANDLE handle = mRTVHandles[0];
 
 	for (uint32_t i = 0; i < WINDOW_RTV_COUNT; ++i)

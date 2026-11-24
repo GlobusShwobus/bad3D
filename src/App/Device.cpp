@@ -1,14 +1,15 @@
-#include "App/GraphicsDevice.h"
-
+#include "App/Device.h"
 
 #include <memory>
 #include <stdexcept>
 #include <assert.h>
 
+#include "badWin32.h"
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 
 #include "App/CommandQueue.h"
+#include "Tools/SystemClock.h"
 #include "D3D12/EasyDirectXUtils.h"
 
 namespace
@@ -158,9 +159,13 @@ namespace
 	};
 
 	std::unique_ptr<GraphicsDevice> gDevice;
+
+	ClockState gClock;
+	KeyboardState gKeyboard;
+	MouseState gMouse;
 }
 
-namespace GFX 
+namespace Device 
 {
 	bool device_init(bool WARP_adapter)
 	{
@@ -192,6 +197,82 @@ namespace GFX
 		gDevice->flush_all();
 	}
 
+	bool drain_messages()
+	{
+		static SystemClock sysClock;
+		const double delta = sysClock.delta();
+
+		gClock.set(delta);
+		gMouse.hover().accumulate(delta);
+		gMouse.wheel().reset();
+
+		MSG msg = {};
+		while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+		{
+			if (msg.message == WM_QUIT) {
+				return true;
+			}
+
+			switch (msg.message) {
+			case WM_SYSKEYDOWN:
+			case WM_KEYDOWN:
+				gKeyboard.set_down(msg.wParam);
+				break;
+
+			case WM_SYSKEYUP:
+			case WM_KEYUP:
+				gKeyboard.set_up(msg.wParam);
+				break;
+
+			case WM_LBUTTONDOWN:
+				gMouse.button().set_down(MouseButtonType::Left);
+				break;
+			case WM_LBUTTONUP:
+				gMouse.button().set_up(MouseButtonType::Left);
+				break;
+			case WM_RBUTTONDOWN:
+				gMouse.button().set_down(MouseButtonType::Right);
+				break;
+			case WM_RBUTTONUP:
+				gMouse.button().set_up(MouseButtonType::Right);
+				break;
+			case WM_MBUTTONDOWN:
+				gMouse.button().set_down(MouseButtonType::Middle);
+				break;
+			case WM_MBUTTONUP:
+				gMouse.button().set_up(MouseButtonType::Middle);
+				break;
+			
+			// Not supported yet
+			//case WM_XBUTTONDOWN:
+			//case WM_XBUTTONUP:
+
+			case WM_MOUSEWHEEL:
+				gMouse.wheel().accumulate(GET_WHEEL_DELTA_WPARAM(msg.wParam), WHEEL_DELTA);
+				break;
+			case WM_MOUSEMOVE:
+			{
+				int nx = ((int)(short)LOWORD(msg.lParam));
+				int ny = ((int)(short)HIWORD(msg.lParam));
+				int cx = gMouse.position().x();
+				int cy = gMouse.position().y();
+
+				if (nx != cx || ny != cy) // because windows can generate WM_MOUSEMOVE even when mouse seems stationary
+					gMouse.hover().reset();
+				gMouse.position().set(nx, ny);
+			}
+			break;
+
+			default:
+				break; 
+			}
+
+			DispatchMessage(&msg);
+		}
+
+		return false;
+	}
+
 	ViewPtr<ID3D12Device4> get_device() noexcept
 	{
 		assert(gDevice);
@@ -211,5 +292,31 @@ namespace GFX
 	ViewPtr<CommandQueue> get_copy_queue()    noexcept { 
 		assert(gDevice);
 		return ViewPtr{ gDevice->get_copy_queue() };
+	}
+
+	const ClockState& get_system_clock()
+	{
+		return gClock;
+	}
+
+	const KeyboardState& get_keyboard()
+	{
+		return gKeyboard;
+	}
+
+	const MouseState& get_mouse()
+	{
+		return gMouse;
+	}
+
+	DeviceEasyRAII::DeviceEasyRAII(bool WARP_adapter)
+	{
+		if (!device_init(WARP_adapter))
+			throw std::runtime_error{ "device_init_fail" };
+	}
+
+	DeviceEasyRAII::~DeviceEasyRAII()
+	{
+		device_destroy();
 	}
 }

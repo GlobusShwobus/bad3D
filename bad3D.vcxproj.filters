@@ -33,10 +33,7 @@
     <ClCompile Include="src\D3D12\EasyDirectXUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\WindowEvents.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\App\GraphicsDevice.cpp">
+    <ClCompile Include="src\App\Device.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\App\RenderWindow.cpp">
@@ -104,10 +101,10 @@
     <ClInclude Include="src\D3D12\IndexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\WindowEvents.h">
+    <ClInclude Include="src\App\SystemStateTypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\GraphicsDevice.h">
+    <ClInclude Include="src\App\Device.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\App\RenderWindow.h">
@@ -116,7 +113,7 @@
     <ClInclude Include="src\Tools\UniqueHandle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Tools\Stopwatch.h">
+    <ClInclude Include="src\Tools\SystemClock.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\D3D12\GPUResource.h">

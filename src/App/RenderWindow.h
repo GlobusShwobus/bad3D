@@ -9,7 +9,7 @@
 #include <d3d12.h>
 #include <dxgi1_6.h>
 
-#include "App/WindowEvents.h"
+#include "App/SystemStateTypes.h"
 #include "App/Config.h"
 #include "Tools/ViewPtr.h"
 
@@ -50,7 +50,6 @@ public:
 
 	RenderWindow() = delete;
 	RenderWindow(
-		Events& events,
 		RenderWindowInitSettings desc
 	);
 	~RenderWindow();
@@ -71,6 +70,10 @@ public:
 		rtv.resource_height = mBackBufferHeight;
 		rtv.resource_width = mBackBufferWidth;
 		return rtv;
+	}
+
+	const WindowState& get_window_state() const noexcept {
+		return mWindowState;
 	}
 
 protected:
@@ -120,7 +123,7 @@ private:
 	RECT         mWindowRect;
 	DWORD        mWindowStyle;
 	bool         mWindowFullscreen;
-	Events&      mWindowEvents;
+	WindowState  mWindowState;
 
 	// descriptor heap, handles, stride
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> mRTVHeap;
@@ -175,5 +178,4 @@ uint64_t before_present(...){
 		mQueue->wait_until_completion(
 		mBackBufferSignal[mBackBufferIndex]
 	);
-
 */

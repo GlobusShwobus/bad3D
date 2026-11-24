@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Tools/Stopwatch.h"
-
 enum class MouseButtonType : unsigned int
 {
     Left,
@@ -26,7 +24,7 @@ public:
         return mTotalAge; 
     }
 
-    constexpr void update(double delta) noexcept {
+    constexpr void set(double delta) noexcept {
         mTotalAge += delta; 
         mDeltaAge = delta; 
     }
@@ -149,7 +147,7 @@ public:
         return mHoverDuration; 
     }
 
-    constexpr void update(double delta) noexcept { 
+    constexpr void accumulate(double delta) noexcept {
         mHoverDuration += delta;
     }
 
@@ -176,8 +174,9 @@ public:
         return mWheelDeltaNormalized;
     }
 
-    constexpr void set(int delta, int wheel_delta_per_indent) noexcept {
-        mWheelDelta = delta; mWheelDeltaNormalized = delta / static_cast<float>(wheel_delta_per_indent);
+    constexpr void accumulate(int delta, int wheel_delta_per_indent) noexcept {
+        mWheelDelta += delta;
+        mWheelDeltaNormalized += delta / static_cast<float>(wheel_delta_per_indent);
     }
 
     constexpr void reset() noexcept {
@@ -254,74 +253,4 @@ private:
     MouseHover mHover;
     MouseWheel mWheel;
     MouseButton mButton;
-};
-
-class Events
-{
-public:
-
-    Events() noexcept = default;
-
-    const ClockState& clock() const noexcept { 
-        return mClock; 
-    }
-    ClockState& clock() noexcept {
-        return mClock;
-    }
-
-    const WindowState& window() const noexcept {
-        return mWindow; 
-    }
-    WindowState& window() noexcept {
-        return mWindow;
-    }
-
-    const KeyboardState& keyboard() const noexcept {
-        return mKeys; 
-    }
-    KeyboardState& keyboard() noexcept {
-        return mKeys;
-    }
-
-    const MouseState& mouse() const noexcept {
-        return mMouse;  
-    }
-    MouseState& mouse() noexcept {
-        return mMouse;  
-    }
-
-private:
-    ClockState mClock;
-    WindowState mWindow;
-    KeyboardState mKeys;
-    MouseState mMouse;
-};
-
-class Win32EventPump
-{
-public:
-
-    const Events& events() const noexcept {
-        return mEvents;
-    }
-
-    Events& events() noexcept {
-        return mEvents;
-    }
-
-    void pump_events() noexcept;
-
-protected:
-
-    void reset_logical_events(double delta) noexcept
-    {
-        mEvents.clock().update(delta);
-        mEvents.window().reset();
-        mEvents.mouse().hover().update(delta);
-        mEvents.mouse().wheel().reset();
-    }
-
-private:
-    Stopwatch mTimer;
-    Events mEvents;
 };
