@@ -171,8 +171,7 @@ dxgi.lib
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\App\GFXSource.cpp" />
-    <ClCompile Include="src\App\SystemContext.cpp" />
+    <ClCompile Include="src\App\Device.cpp" />
     <ClCompile Include="src\App\GFXUtils.cpp" />
     <ClCompile Include="src\App\RenderWindow.cpp" />
     <ClCompile Include="src\badMain.cpp" />
@@ -188,8 +187,6 @@ dxgi.lib
     <ClCompile Include="src\D3D12\GPUResourceBumpAllocator.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\App\GFXFactory.h" />
-    <ClInclude Include="src\App\SystemContext.h" />
     <ClInclude Include="src\App\SystemStateTypes.h" />
     <ClInclude Include="src\D3D12\GPUDescriptorStager.h" />
     <ClInclude Include="src\D3D12\GPUResourceAlloc.h" />

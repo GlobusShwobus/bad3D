@@ -1,5 +1,13 @@
 #pragma once
 
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+
+// supress warnings that come from windows header itself and include windows
+#pragma warning(push, 0)
+#include <windows.h>
+#pragma warning(pop) 
+
 #include <type_traits> // for remove_pointer_t
 #include <memory> // unique ptr for hwnd
 #include <string> // for window name (may be dropped for wchar_t?)
