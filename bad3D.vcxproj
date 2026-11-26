@@ -172,6 +172,8 @@ dxgi.lib
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\App\Device.cpp" />
+    <ClCompile Include="src\App\SystemContext.cpp" />
+    <ClCompile Include="src\App\GFXUtils.cpp" />
     <ClCompile Include="src\App\RenderWindow.cpp" />
     <ClCompile Include="src\badMain.cpp" />
     <ClCompile Include="src\App\CommandQueue.cpp" />
@@ -183,18 +185,15 @@ dxgi.lib
     <ClCompile Include="src\D3D12\ResourceStateTracker.cpp" />
     <ClCompile Include="src\D3D12\RootSignature.cpp" />
     <ClCompile Include="src\Demo\DemoCube2.cpp" />
-    <ClCompile Include="src\D3D12\EasyDirectXUtils.cpp" />
     <ClCompile Include="src\D3D12\GPUResourceBumpAllocator.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\App\badWin32.h" />
+    <ClInclude Include="src\App\SystemContext.h" />
     <ClInclude Include="src\App\SystemStateTypes.h" />
-    <ClInclude Include="src\App\Config.h" />
     <ClInclude Include="src\D3D12\GPUDescriptorStager.h" />
     <ClInclude Include="src\D3D12\GPUResourceAlloc.h" />
     <ClInclude Include="src\D3D12\DescriptorPageAllocator.h" />
     <ClInclude Include="src\D3D12\DescriptorAlloc.h" />
-    <ClInclude Include="src\D3D12\FenceView.h" />
     <ClInclude Include="src\App\Device.h" />
     <ClInclude Include="src\App\RenderWindow.h" />
     <ClInclude Include="src\D3D12\GPUResource.h" />
@@ -210,8 +209,7 @@ dxgi.lib
     <ClInclude Include="src\App\CommandQueue.h" />
     <ClInclude Include="src\Demo\DemoCube2.h" />
     <ClInclude Include="src\D3D12\DescriptorHeap.h" />
-    <ClInclude Include="src\D3D12\EasyDirectXUtils.h" />
-    <ClInclude Include="src\D3D12\EasyDirectX.h" />
+    <ClInclude Include="src\App\GFXUtils.h" />
     <ClInclude Include="src\Demo\IGame.h" />
     <ClInclude Include="src\D3D12\IndexView.h" />
     <ClInclude Include="src\Model\Mesh.h" />

@@ -42,8 +42,6 @@ struct RenderWindowRTVView
 	uint32_t resource_height = Config::UNKNOWN_INT32;
 };
 
-class CommandQueue;
-
 class RenderWindow final
 {
 public:

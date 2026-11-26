@@ -3,40 +3,28 @@
 #include <utility>
 #include <stdexcept>
 
-#include "D3D12/EasyDirectXUtils.h"
+#include "App/GFXUtils.h"
 #include "D3D12/CommandList.h"
 #include "Tools/UniqueHandle.h"
 
-CommandQueue::CommandQueue(ID3D12Device4* device, D3D12_COMMAND_LIST_TYPE type)
-	: mType(type), mDevice(device), mFenceValue(0ull)
+CommandQueue::CommandQueue(ViewPtr<ID3D12Device4> device, D3D12_COMMAND_LIST_TYPE type)
+	: mQueueType(type), mFenceCounter(0ull)
 {
-	if (mType != D3D12_COMMAND_LIST_TYPE_DIRECT && mType != D3D12_COMMAND_LIST_TYPE_COMPUTE && mType != D3D12_COMMAND_LIST_TYPE_COPY)
+	if (mQueueType != D3D12_COMMAND_LIST_TYPE_DIRECT && mQueueType != D3D12_COMMAND_LIST_TYPE_COMPUTE && mQueueType != D3D12_COMMAND_LIST_TYPE_COPY)
 		throw std::runtime_error{"invalid type"};
 
-	if (!mDevice)
+	if (!device)
 		throw std::runtime_error{ "nullptr" };
 
-	// create command queue for graphics
-	D3D12_COMMAND_QUEUE_DESC command_queue_desc = {
-		mType,
-		D3D12_COMMAND_QUEUE_PRIORITY_NORMAL,
-		D3D12_COMMAND_QUEUE_FLAG_NONE,
-		0
-	};
-	
+	D3D12_COMMAND_QUEUE_DESC command_queue_desc = DESC::command_queue_desc(mQueueType);
+
 	execute_and_test_hresult(
-		mDevice->CreateCommandQueue(&command_queue_desc, IID_PPV_ARGS(&mCommandQueue))
+		device->CreateCommandQueue(&command_queue_desc, IID_PPV_ARGS(&mID3D12CommandQueue))
 	);
 
 	execute_and_test_hresult(
-		mDevice->CreateFence(mFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&mFence))
+		device->CreateFence(mFenceCounter, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&mFence))
 	);
-}
-
-CommandQueue::~CommandQueue()
-{
-	if (mCommandQueue && mFence)
-		flush();
 }
 
 void CommandQueue::submit(std::unique_ptr<CommandList> list)
@@ -49,37 +37,37 @@ void CommandQueue::submit(std::unique_ptr<CommandList> list)
 	);
 
 	std::lock_guard lock(mLock);
-	mSubmitList.push_back(std::move(list));
+	mSubmittedLists.push_back(std::move(list));
 }
 
-UINT64 CommandQueue::execute( )
+uint64_t CommandQueue::execute( )
 {
 	std::lock_guard lock(mLock);
 
 	// if nothing is pending, early out
-	if (mSubmitList.empty())
-		return mFenceValue;
+	if (mSubmittedLists.empty())
+		return mFenceCounter;
 
 	// create a contiguous array command lists
 	std::vector<ID3D12CommandList*> execution_list;
-	execution_list.reserve(mSubmitList.size());
+	execution_list.reserve(mSubmittedLists.size());
 
-	for (const auto& l : mSubmitList)
+	for (const auto& l : mSubmittedLists)
 		execution_list.push_back(l->command_list.Get());
 
-	mCommandQueue->ExecuteCommandLists(static_cast<UINT>(execution_list.size()), execution_list.data());
+	mID3D12CommandQueue->ExecuteCommandLists(static_cast<UINT>(execution_list.size()), execution_list.data());
 
-	const UINT64 fence_value = signal();
+	const uint64_t fence_value = signal();
 
-	for (auto& l : mSubmitList)
-		mFlightQueue.push(CommandListEntry{ fence_value, std::move(l) });
+	for (auto& l : mSubmittedLists)
+		mInFlightLists.push(CommandListEntry{ fence_value, std::move(l) });
 
-	mSubmitList.clear();
+	mSubmittedLists.clear();
 
 	return fence_value;
 }
 
-bool CommandQueue::wait_until_completion(UINT64 until, DWORD milliseconds)
+bool CommandQueue::wait_until_completion(uint64_t until, DWORD milliseconds)
 {
 	if (mFence->GetCompletedValue() >= until)
 		return true;
@@ -96,12 +84,12 @@ bool CommandQueue::wait_until_completion(UINT64 until, DWORD milliseconds)
 	return ::WaitForSingleObject(event_handle.get(), milliseconds) == WAIT_OBJECT_0;
 }
 
-UINT64 CommandQueue::signal()
+uint64_t CommandQueue::signal()
 {
-	const UINT64 value = ++mFenceValue;
+	const uint64_t value = ++mFenceCounter;
 
 	execute_and_test_hresult(
-		mCommandQueue->Signal(mFence.Get(), value)
+		mID3D12CommandQueue->Signal(mFence.Get(), value)
 	);
 
 	return value;
@@ -109,7 +97,7 @@ UINT64 CommandQueue::signal()
 
 void CommandQueue::flush()
 {
-	UINT64 value;
+	uint64_t value;
 	{
 		std::lock_guard lock(mLock);
 		value = signal();
@@ -117,29 +105,41 @@ void CommandQueue::flush()
 	wait_until_completion( value, INFINITE );
 }
 
-std::unique_ptr<CommandList> CommandQueue::get_command_list()
+std::unique_ptr<CommandList> CommandQueue::get_command_list(ViewPtr<ID3D12Device4> device)
 {
 	std::unique_ptr<CommandList> list;
 
 	{
 		// only lock the pop. the list is local so after this case it's thread safe
 		std::lock_guard lock(mLock);
-		if (!mFlightQueue.empty() && mFence->GetCompletedValue() >= mFlightQueue.front().fence_value)
+		if (!mInFlightLists.empty() && mFence->GetCompletedValue() >= mInFlightLists.front().fence_value)
 		{
-			list = std::move(mFlightQueue.front().list);
-			mFlightQueue.pop();
+			list = std::move(mInFlightLists.front().list);
+			mInFlightLists.pop();
 		}
 	}
 
-	if (list)
+	if (list) 
 	{
 		execute_and_test_hresult(list->command_allocator->Reset());
 	}
 	else
 	{
+		if (!device)
+			throw std::runtime_error{"nullptr"};
+
+		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> allocator;
+		execute_and_test_hresult(
+			device->CreateCommandAllocator(mQueueType, IID_PPV_ARGS(&allocator))
+		);
+		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList1> command_list;
+		execute_and_test_hresult(
+			device->CreateCommandList1(0ull, mQueueType, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&command_list))
+		);
+
 		list = std::make_unique<CommandList>(
-			create_command_allocator(mDevice.get(), mType),
-			create_command_list2(mDevice.get(), mType, D3D12_COMMAND_LIST_FLAG_NONE)
+			std::move(allocator),
+			std::move(command_list)
 		);
 	}
 

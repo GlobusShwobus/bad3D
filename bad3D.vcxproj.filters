@@ -30,9 +30,6 @@
     <ClCompile Include="src\Demo\DemoCube2.cpp">
       <Filter>demos</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\EasyDirectXUtils.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\App\Device.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -63,6 +60,12 @@
     <ClCompile Include="src\D3D12\ResourceStateTracker.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\App\GFXUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\App\SystemContext.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Tools\ViewPtr.h">
@@ -74,22 +77,16 @@
     <ClInclude Include="src\App\CommandQueue.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\badWin32.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\D3D12\CommandList.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\EasyDirectX.h">
+    <ClInclude Include="src\App\GFXUtils.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\D3D12\DescriptorHeap.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Model\Mesh.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\D3D12\EasyDirectXUtils.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Demo\DemoCube2.h">
@@ -125,9 +122,6 @@
     <ClInclude Include="src\Tools\Align.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\FenceView.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\D3D12\DescriptorAlloc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -155,7 +149,7 @@
     <ClInclude Include="src\D3D12\ResourceStateTracker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Config.h">
+    <ClInclude Include="src\App\SystemContext.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

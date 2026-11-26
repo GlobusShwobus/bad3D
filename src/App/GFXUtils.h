@@ -1,8 +1,9 @@
 #pragma once
 
 #include <d3d12.h>
+#include <cstdint>
 
-namespace easy
+namespace DESC
 {
 	constexpr D3D12_ROOT_PARAMETER1 root_parameter_descriptor_table(
 		D3D12_SHADER_VISIBILITY        visibility,
@@ -272,9 +273,38 @@ namespace easy
 		barrier.Transition.Subresource = sub_resource;
 		return barrier;
 	}
+
+	constexpr D3D12_COMMAND_QUEUE_DESC command_queue_desc(
+		D3D12_COMMAND_LIST_TYPE type,
+		INT priority = D3D12_COMMAND_QUEUE_PRIORITY_NORMAL,
+		D3D12_COMMAND_QUEUE_FLAGS flags = D3D12_COMMAND_QUEUE_FLAG_NONE,
+		UINT node_mask = 0u
+	) noexcept 
+	{
+		D3D12_COMMAND_QUEUE_DESC desc{};
+		desc.Type = type;
+		desc.Priority = priority;
+		desc.Flags = flags;
+		desc.NodeMask = node_mask;
+		return desc;
+	}
 }
 
-namespace Pipeline
+namespace GFXSettings 
+{
+	inline constexpr uint32_t WINDOW_RTV_COUNT = 3u;
+	inline constexpr uint32_t ROOT_PARAMETER_LIMIT = 32u;
+	inline constexpr uint32_t ROOT_DWORD_LIMIT = 64u;
+	inline constexpr uint32_t NOT_A_ROOT_TABLE = 0xFFFFFFFF;
+}
+
+inline constexpr uint32_t UNKNOWN_INT32 = UINT32_MAX;
+inline constexpr uint64_t UNKNOWN_INT64 = UINT64_MAX;
+inline constexpr long UNKNOWN_LONG = LONG_MAX;
+inline constexpr float UNKNOWN_FLOAT32 = 3.402823466e+38f;
+inline constexpr double UNKNOWN_FLOAT64 = 1.7976931348623157e+308;
+
+namespace PSO
 {
 	template <typename T, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE TypeValue>
 	struct PipelineStateSubobject
@@ -282,12 +312,9 @@ namespace Pipeline
 		PipelineStateSubobject() = default;
 
 		PipelineStateSubobject(const T& value)
-			: object(value)
-		{
-		}
+			: object(value) {}
 
-		PipelineStateSubobject& operator=(const T& value)
-		{
+		PipelineStateSubobject& operator=(const T& value) {
 			object = value;
 			return *this;
 		}
@@ -296,12 +323,149 @@ namespace Pipeline
 		T object{};
 	};
 
-	using ROOT_SIGNATURE = PipelineStateSubobject< ID3D12RootSignature*, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE         >;
-	using INPUT_LAYOUT = PipelineStateSubobject< D3D12_INPUT_LAYOUT_DESC, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT           >;
-	using PRIMITIVE_TOPOLOGY = PipelineStateSubobject< D3D12_PRIMITIVE_TOPOLOGY_TYPE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PRIMITIVE_TOPOLOGY     >;
-	using VERTEX_SHADER = PipelineStateSubobject< D3D12_SHADER_BYTECODE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS                     >;
-	using PIXEL_SHADER = PipelineStateSubobject< D3D12_SHADER_BYTECODE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS                     >;
-	using DSV_FORMAT = PipelineStateSubobject< DXGI_FORMAT, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL_FORMAT   >;
-	using RTV_FORMATS = PipelineStateSubobject< D3D12_RT_FORMAT_ARRAY, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RENDER_TARGET_FORMATS  >;
-	using RASTERIZER = PipelineStateSubobject< D3D12_RASTERIZER_DESC, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER             >;
+	using ROOT_SIGNATURE     = PipelineStateSubobject<ID3D12RootSignature*, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE>;
+	using INPUT_LAYOUT       = PipelineStateSubobject<D3D12_INPUT_LAYOUT_DESC, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT>;
+	using PRIMITIVE_TOPOLOGY = PipelineStateSubobject<D3D12_PRIMITIVE_TOPOLOGY_TYPE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PRIMITIVE_TOPOLOGY>;
+	using VERTEX_SHADER      = PipelineStateSubobject<D3D12_SHADER_BYTECODE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_VS>;
+	using PIXEL_SHADER       = PipelineStateSubobject<D3D12_SHADER_BYTECODE, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_PS>;
+	using DSV_FORMAT         = PipelineStateSubobject<DXGI_FORMAT, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_DEPTH_STENCIL_FORMAT>;
+	using RTV_FORMATS        = PipelineStateSubobject<D3D12_RT_FORMAT_ARRAY, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RENDER_TARGET_FORMATS>;
+	using RASTERIZER         = PipelineStateSubobject<D3D12_RASTERIZER_DESC, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RASTERIZER>;
 }
+
+void execute_and_test_hresult(HRESULT hr);
+
+/*
+
+Microsoft::WRL::ComPtr<ID3D12Resource> create_commited_resource(
+	ID3D12Device4* device,
+	const D3D12_HEAP_PROPERTIES& heap_properties,
+	const D3D12_RESOURCE_DESC& resource_desc,
+	D3D12_RESOURCE_STATES initial_state,
+	D3D12_HEAP_FLAGS flags,
+	const D3D12_CLEAR_VALUE* optimized_clear_value
+) noexcept
+{
+	if (!device)
+		return nullptr;
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+
+	HRESULT hr = device->CreateCommittedResource(
+		&heap_properties,
+		flags,
+		&resource_desc,
+		initial_state,
+		optimized_clear_value,
+		IID_PPV_ARGS(&resource)
+	);
+
+	if (FAILED(hr))
+		return nullptr;
+
+	return resource;
+}
+
+Microsoft::WRL::ComPtr<ID3D12Resource> create_placed_resource(
+	ID3D12Device4* device,
+	ID3D12Heap* heap,
+	UINT64 heap_offset,
+	const D3D12_RESOURCE_DESC& resource_desc,
+	D3D12_RESOURCE_STATES initial_state,
+	D3D12_HEAP_FLAGS flags,
+	const D3D12_CLEAR_VALUE* optimized_clear_value
+) noexcept
+{
+	if (!device || !heap)
+		return nullptr;
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+
+	HRESULT hr = device->CreatePlacedResource(
+		heap,
+		heap_offset,
+		&resource_desc,
+		initial_state,
+		optimized_clear_value,
+		IID_PPV_ARGS(&resource)
+	);
+
+	if (FAILED(hr))
+		return nullptr;
+
+	return resource;
+}
+
+
+Microsoft::WRL::ComPtr<ID3D12Resource> copy_buffer_to_resource_and_get_intermediary(
+	ID3D12Device4* device,
+	ID3D12GraphicsCommandList2* command_list,
+	ID3D12Resource* dest,
+	UINT64 dest_offset_in_bytes,
+	const void* data,
+	UINT64 data_size_in_bytes
+)
+{
+	if (!device || !command_list || !dest)
+		throw std::invalid_argument{"invalid nullptr argument"};
+
+	if (data_size_in_bytes == 0)
+		return nullptr;
+
+	if (!data)
+		throw std::invalid_argument{ "data is nullptr" };
+
+	const auto desc = dest->GetDesc();
+	if (desc.Width < dest_offset_in_bytes + data_size_in_bytes)
+		throw std::out_of_range{"out of range location specified"};
+
+	auto intermediary = create_commited_resource(
+		device,
+		easy::heap_property_upload(),
+		easy::resource_desc_buffer(data_size_in_bytes),
+		D3D12_RESOURCE_STATE_GENERIC_READ
+	);
+
+	if (!intermediary)
+		throw std::runtime_error{"something went wrong with creating a commited resource"};//should not happen if gets to this point but still
+
+	void* CPU_local_pointer = nullptr;
+	D3D12_RANGE read_range{ 0, 0 };
+
+	// map CPU local pointer to the GPU, (with 0 read range)
+	execute_and_test_hresult(
+		intermediary->Map(0, &read_range, &CPU_local_pointer)
+	);
+
+	// the CPU side pointer and resources internal pointers are mapped together, so now memcpy CPU side mem copies to the resource internal pointer
+	memcpy(CPU_local_pointer, data, data_size_in_bytes);
+
+	// unmap the CPU local pointer
+	intermediary->Unmap(0, nullptr);
+
+	// issue command
+	command_list->CopyBufferRegion(
+		dest,
+		dest_offset_in_bytes,
+		intermediary.Get(),
+		0,
+		data_size_in_bytes
+	);
+
+	return intermediary;
+}
+
+
+bool check_feature_support(IDXGIFactory4* factory, DXGI_FEATURE feature) noexcept
+{
+	bool allow_tearing = false;
+	Microsoft::WRL::ComPtr<IDXGIFactory5> factory5;
+	if (SUCCEEDED(factory->QueryInterface(IID_PPV_ARGS(&factory5))))
+		if (SUCCEEDED(factory5->CheckFeatureSupport(feature, &allow_tearing, sizeof(allow_tearing))))
+			allow_tearing = true;
+
+	return allow_tearing;
+}
+
+
+*/
