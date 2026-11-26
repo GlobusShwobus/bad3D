@@ -1,15 +1,13 @@
+#include "App/GFXFactory.h"
 #include "App/Device.h"
 
 #include <assert.h>
 #include <stdexcept>
 
-#include <dxgi1_6.h>
-
 #include "App/GFXUtils.h"
 
-Device::Device(bool WARP_adapter)
+GFXFactory::GFXFactory()
 {
-	// create DXGI factory
 	UINT DXGI_factory_flags = 0;
 #if defined(_DEBUG)
 	DXGI_factory_flags = DXGI_CREATE_FACTORY_DEBUG;
@@ -19,7 +17,10 @@ Device::Device(bool WARP_adapter)
 	execute_and_test_hresult(
 		::CreateDXGIFactory2(DXGI_factory_flags, IID_PPV_ARGS(&factory))
 	);
+}
 
+Device::Device(const GFXFactory& factory, bool WARP_adapter)
+{
 	// create adapter
 	Microsoft::WRL::ComPtr<IDXGIAdapter4> adapter;
 
