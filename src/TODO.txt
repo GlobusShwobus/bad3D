@@ -3,10 +3,10 @@
 *. IMPORTANT: Render window no longer forces a stall on present, instead it returns the signal value of the new back buffer.
 			 Demo code must handle it.
 
-1.1. once the command list is fully formed command queue execute must be reviewed (likely resource state resolution, maybe things)
-1.2. once the command list is fully formed command queue get_command_list must be reviewed, specifically the reset logic for both allocator and list
-1.3. once the command list is fully formed command queue submit should check for list type (minor but makes sense)
-1.4. command queue may or may not benefit from submit(array, array_size), depending on how game code turns out
+1.1. once the command list is fully formed the states of resource must be handled somewhere (currently CommandListSubmissionQueue seems to be the place to do it)
+1.2. once the command list is fully formed CommandListSubmissionQueue get_command_list must be reviewed, specifically the reset logic for both allocator and list
+1.3. once the command list is fully formed CommandListSubmissionQueue submit should check for list type (minor but makes sense)
+1.5. ComandListSubmissionQueue consider making it a while loop in the get_command_list for checking in flight lists
 
 2.1. Render Window desc check may require a more thorough process, but also requires clear definition of what is an error
 2.2. Drop #include <string> from RenderWindow.h in favor of const wchar_t* ? Don't want mem management, do want deffered init
@@ -14,6 +14,10 @@
 2.4. Swap chain format + flags may be cached or handled otherwise to avoid GetDesc() on resize. A bit ehhy atm.
 2.5. In toggle_fullscreen in fullscreen option it queries the monitor where the display is. Either cut it and move it elsewhere or idk.
 
+3.1. CPUDescriptorAllocator allocate method uses a little bit of trust me logic. Which is fine but is worth remembering.
+3.2 Clock/Timer moved to engine and runs as just a clock, no such thing as clock state
+
+4.1 RenderWindow update_back_buffer shit should work with resoruce state tracker, so add the fucking tracker to engine
 
 *. Device init returns bool, but it can only return true, on any error it throws. To fix it meaningfully i need my error codes type.
 *. Some parts of the code require query interface to get a newer version of something from older (for instance factory and swap chain). It's a bit weird

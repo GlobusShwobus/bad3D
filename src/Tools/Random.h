@@ -1,7 +1,6 @@
 #pragma once
 
 #include <assert.h>
-
 #include <random>
 
 // This class acts like a distribution factory class really just wrapping std::mt19937. Pure syntactic sugar.
@@ -24,8 +23,7 @@ public:
 	static constexpr result_type min() { return std::mt19937::min(); }
 	static constexpr result_type max() { return std::mt19937::max(); }
 
-	result_type operator()()
-	{
+	result_type operator()() {
 		return mEngine();
 	}
 
@@ -34,36 +32,30 @@ public:
 	{
 	}
 
-	int get(int min, int max)
-	{
+	int Get(int min, int max) {
 		assert(min <= max);
 		return std::uniform_int_distribution<int>(min, max)(mEngine);
 	}
 
-	float get(float min, float max)
-	{
+	float Get(float min, float max) {
 		assert(min <= max);
 		return std::uniform_real_distribution<float>(min, max)(mEngine);
 	}
 
-	auto get_int_distribution(int min, int max)
-	{
+	auto UniformIntDistribution(int min, int max) {
 		assert(min <= max);
 		return std::uniform_int_distribution<int>(min, max);
 	}
 
-	auto get_real_distribution(float min, float max)
-	{
+	auto UniformRealDistribution(float min, float max) {
 		assert(min <= max);
 		return std::uniform_real_distribution<float>(min, max);
 	}
 
-	auto get_normal_distribution(float mean, float standard_deviation)
-	{
+	auto NormalDistribution(float mean, float standard_deviation) {
 		return std::normal_distribution<float>(mean, standard_deviation);
 	}
 
 private:
-
 	std::mt19937 mEngine;
 };

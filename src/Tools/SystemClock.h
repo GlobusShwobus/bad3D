@@ -6,55 +6,53 @@ class DeltaClock final
 {
 public:
 	explicit DeltaClock() noexcept
-		:time_point(std::chrono::steady_clock::now())
+		:mTimePoint(std::chrono::steady_clock::now())
 	{
 	}
 
-	std::chrono::steady_clock::duration delta() noexcept
-	{
-		const auto old = time_point;
-		time_point = std::chrono::steady_clock::now();
-		return time_point - old;
+	std::chrono::steady_clock::duration DurationSinceLastCall() noexcept {
+		const auto old = mTimePoint;
+		mTimePoint = std::chrono::steady_clock::now();
+		return mTimePoint - old;
 	}
 
-	void reset()noexcept {
-		time_point = std::chrono::steady_clock::now();
+	void Reset()noexcept {
+		mTimePoint = std::chrono::steady_clock::now();
 	}
 
 private:
-	std::chrono::steady_clock::time_point time_point;
+	std::chrono::steady_clock::time_point mTimePoint;
 };
 
-inline double duration_as_double(const std::chrono::steady_clock::duration& duration) noexcept {
+static inline double DurationAsDouble(const std::chrono::steady_clock::duration& duration) noexcept {
 	return std::chrono::duration<double>(duration).count();
 }
 
-inline std::size_t duration_as_millisec(const std::chrono::steady_clock::duration& duration) noexcept {
+static inline std::size_t DurationAsMillisec(const std::chrono::steady_clock::duration& duration) noexcept {
 	return std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
 }
 
-inline std::size_t duration_as_microsec(const std::chrono::steady_clock::duration& duration) noexcept {
+static inline std::size_t DurationAsMicrosec(const std::chrono::steady_clock::duration& duration) noexcept {
 	return std::chrono::duration_cast<std::chrono::microseconds>(duration).count();
 }
 
-inline std::size_t duration_as_nanosec(const std::chrono::steady_clock::duration& duration) noexcept {
+static inline std::size_t DurationAsNanosec(const std::chrono::steady_clock::duration& duration) noexcept {
 	return std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
 }
 
-class SystemClock
+class Clock
 {
 public:
-    SystemClock() 
+	Clock()
         :mAge(std::chrono::steady_clock::now())
     {
     }
 
-	double delta() noexcept
-	{
-		return duration_as_double(mDelta.delta());
+	double Delta() noexcept {
+		return DurationAsDouble(mDelta.DurationSinceLastCall());
 	}
 
-    double age() const noexcept {
+    double Age() const noexcept {
 		return std::chrono::duration<double>(std::chrono::steady_clock::now() - mAge).count();
     }
 

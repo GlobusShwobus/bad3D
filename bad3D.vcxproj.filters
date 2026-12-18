@@ -24,46 +24,46 @@
     <ClCompile Include="src\badMain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\CommandQueue.cpp">
+    <ClCompile Include="src\App\Engine\CommandQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Demo\DemoCube2.cpp">
       <Filter>demos</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\RenderWindow.cpp">
+    <ClCompile Include="src\App\Engine\SwapChain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\GPUResourceBumpAllocator.cpp">
+    <ClCompile Include="src\App\Resource\DynamicUploadBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\DescriptorHeap.cpp">
+    <ClCompile Include="src\App\Resource\ResourceStateTracker.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\DescriptorAlloc.cpp">
+    <ClCompile Include="src\App\Descriptor\CPUDescriptorAllocator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\DynamicUploadBuffer.cpp">
+    <ClCompile Include="src\App\Descriptor\CPUDescriptorRange.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\RootSignature.cpp">
+    <ClCompile Include="src\App\Descriptor\GPUDescriptorStager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\DescriptorPageAllocator.cpp">
+    <ClCompile Include="src\App\Pipeline\RootSignature.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\GPUDescriptorStager.cpp">
+    <ClCompile Include="src\App\Engine\Device.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\D3D12\ResourceStateTracker.cpp">
+    <ClCompile Include="src\App\Engine\Engine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\GFXUtils.cpp">
+    <ClCompile Include="src\App\Common\ThrowIfFailed.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\SystemContext.cpp">
+    <ClCompile Include="src\App\Resource\GPUResource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\GFXSource.cpp">
+    <ClCompile Include="src\App\Engine\CommandList.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -71,19 +71,13 @@
     <ClInclude Include="src\Tools\ViewPtr.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Demo\IGame.h">
+    <ClInclude Include="src\Demo\IScene.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\CommandQueue.h">
+    <ClInclude Include="src\App\Engine\CommandQueue.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\D3D12\CommandList.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\App\GFXUtils.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\D3D12\DescriptorHeap.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Model\Mesh.h">
@@ -95,16 +89,13 @@
     <ClInclude Include="src\Tools\Random.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\IndexView.h">
+    <ClInclude Include="src\App\Resource\IndexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\SystemStateTypes.h">
+    <ClInclude Include="src\Demo\InputState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Device.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\App\RenderWindow.h">
+    <ClInclude Include="src\App\Engine\SwapChain.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Tools\UniqueHandle.h">
@@ -113,46 +104,58 @@
     <ClInclude Include="src\Tools\SystemClock.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\GPUResource.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\D3D12\GPUResourceBumpAllocator.h">
+    <ClInclude Include="src\App\Resource\GPUResource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Tools\Align.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\DescriptorAlloc.h">
+    <ClInclude Include="src\App\Resource\VertexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\VertexView.h">
+    <ClInclude Include="src\App\Resource\DynamicUploadBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\DynamicUploadBuffer.h">
+    <ClInclude Include="src\App\Resource\GPUResourceAlloc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Tools\PageSize.h">
+    <ClInclude Include="src\App\Resource\ResourceStateTracker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\GPUResourceAlloc.h">
+    <ClInclude Include="src\App\Descriptor\CPUDescriptorAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\GPUDescriptorStager.h">
+    <ClInclude Include="src\App\Descriptor\CPUDescriptorRange.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\RootSignature.h">
+    <ClInclude Include="src\App\Descriptor\GPUDescriptorStager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\DescriptorPageAllocator.h">
+    <ClInclude Include="src\App\Pipeline\RootSignature.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\D3D12\ResourceStateTracker.h">
+    <ClInclude Include="src\App\Engine\Device.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\SystemContext.h">
+    <ClInclude Include="src\App\Engine\Engine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\GFXFactory.h">
+    <ClInclude Include="src\App\Resource\CentralResourceStateTracker.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\App\Resource\ResourceState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\App\Pipeline\PipelineStateSubobject.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\App\Common\ThrowIfFailed.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\App\Common\Defs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\App\Engine\CommandList.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

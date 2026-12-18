@@ -33,18 +33,18 @@ public:
 		return *this;
 	}
 
-	~ViewPtr() noexcept { mPtr = nullptr; }
+	~ViewPtr() noexcept = default;
 
 	constexpr ViewPtr& operator=(std::nullptr_t) noexcept {
 		mPtr = nullptr;
 		return *this;
 	}
 
-	constexpr void set(T* ptr) noexcept {
+	constexpr void Set(T* ptr) noexcept {
 		mPtr = ptr; 
 	}
 
-	constexpr T* get() const noexcept {
+	constexpr T* Get() const noexcept {
 		return mPtr; 
 	}
 

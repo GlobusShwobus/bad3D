@@ -8,27 +8,27 @@
 **************************************************************************/
 
 template <typename T>
-constexpr T align_up(T value, size_t alignment) noexcept
+constexpr T AlignUp(T value, size_t alignment) noexcept
 {
     alignment -= 1;
     return (T)(((size_t)value + alignment) & ~alignment);
 }
 
 template <typename T>
-constexpr T align_down(T value, size_t alignment) noexcept
+constexpr T AlignDown(T value, size_t alignment) noexcept
 {
     alignment -= 1;
     return (T)((size_t)value & ~alignment);
 }
 
 template <typename T>
-constexpr bool is_aligned(T value, size_t alignment) noexcept
+constexpr bool IsAligned(T value, size_t alignment) noexcept
 {
     return 0 == ((size_t)value & (alignment - 1));
 }
 
 template <typename T>
-constexpr T divide_by_multiple(T value, size_t alignment) noexcept
+constexpr T DivideByMultiple(T value, size_t alignment) noexcept
 {
     return (T)((value + alignment - 1) / alignment);
 }
@@ -38,7 +38,7 @@ constexpr T divide_by_multiple(T value, size_t alignment) noexcept
 * @source: http://graphics.stanford.edu/~seander/bithacks.html#RoundUpPowerOf2
 * @retrieved: January 16, 2016
 */
-constexpr unsigned int next_pow2_32bit(unsigned int v) noexcept
+constexpr unsigned int NextPow2UInt(unsigned int v) noexcept
 {
     v--;
     v |= v >> 1;
@@ -56,7 +56,7 @@ constexpr unsigned int next_pow2_32bit(unsigned int v) noexcept
 * @source: http://graphics.stanford.edu/~seander/bithacks.html#RoundUpPowerOf2
 * @retrieved: January 16, 2016
 */
-constexpr unsigned long long next_pow2_64bit(unsigned long long v) noexcept
+constexpr unsigned long long NextPow2ULL(unsigned long long v) noexcept
 {
     v--;
     v |= v >> 1;

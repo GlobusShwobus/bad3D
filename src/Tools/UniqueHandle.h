@@ -2,7 +2,8 @@
 
 #include <utility>
 
-#include <App/badWin32.h>
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 
 class UniqueHandle
 {
@@ -14,7 +15,7 @@ public:
 	{}
 
 	~UniqueHandle() { 
-		reset(); 
+		Reset(); 
 	}
 
 	UniqueHandle(const UniqueHandle&) = delete;
@@ -27,17 +28,17 @@ public:
 
 	UniqueHandle& operator=(UniqueHandle&& rhs) noexcept {
 		if (this != &rhs)
-			reset(std::exchange(rhs.mHandle, nullptr));
+			Reset(std::exchange(rhs.mHandle, nullptr));
 		return *this;
 	}
 
-	void reset(HANDLE h = nullptr) noexcept {
+	void Reset(HANDLE h = nullptr) noexcept {
 		if (mHandle)
 			::CloseHandle(mHandle);
 		mHandle = h;
 	}
 
-	HANDLE get() const noexcept { 
+	HANDLE Get() const noexcept { 
 		return mHandle;
 	}
 

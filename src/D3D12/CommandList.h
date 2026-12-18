@@ -31,7 +31,7 @@ public:
 	Microsoft::WRL::ComPtr<ID3D12CommandAllocator>         command_allocator = nullptr;
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList2>     command_list      = nullptr;
 
-	inline void transition(ID3D12Resource* resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after) const
+	inline void transition(ID3D12Resource* resource, D3D12_RESOURCE_STATES after) const
 	{
 		assert(resource && "nullptr");
 		D3D12_RESOURCE_BARRIER barrier = easy::resource_barrier_transition(resource, before, after);
@@ -53,10 +53,28 @@ public:
 		return command_list.Get();
 	}
 
-	void set_descriptor_heap(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, ID3D12DescriptorHeap* const heap) const{
-		ID3D12DescriptorHeap* const heaps[] = { heap };
-		command_list->SetDescriptorHeaps(_countof(heaps), heaps);
+	void set_descriptor_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, ID3D12DescriptorHeap* heap) {
+		if (mDescriptorHeaps[type] != heap) {
+			mDescriptorHeaps[type] = heap;
+			bind_descriptor_heaps();
+		}
 	}
 
+	void bind_descriptor_heaps() const {
+		uint32_t numHeaps = 0;
+		ID3D12DescriptorHeap* heaps[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES] = {};
+	
+		for (uint32_t i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i)
+		{
+			ID3D12DescriptorHeap* descriptorHeap = mDescriptorHeaps[i];
+			if (descriptorHeap)
+				heaps[numHeaps++] = descriptorHeap;
+		}
 
+		command_list->SetDescriptorHeaps(numHeaps, heaps);
+	}
+
+	// keep track of the currently bound descriptor heaps.
+	// Required because SetDescriptorHeaps will overwrite anything set previously, meaning if a new heap needs binding, all heaps need to be set again.
+	ID3D12DescriptorHeap* mDescriptorHeaps[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES];
 };

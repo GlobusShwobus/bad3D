@@ -1,0 +1,73 @@
+#pragma once
+
+#include <memory>
+
+#include "App/Engine/Device.h"
+#include "App/Engine/CommandQueue.h"
+#include "App/Resource/CentralResourceStateTracker.h"
+
+class SwapChain;
+class CPUDescriptorRange;
+
+class Engine
+{
+public:
+
+	Engine(bool WARP_adapter);
+	~Engine();
+
+	Device& GetDevice() {
+		return mDevice;
+	}
+
+	CommandQueue& GetCommandQueue(D3D12_COMMAND_LIST_TYPE type) {
+		CommandQueue* queue = nullptr;
+
+		switch (type)
+		{
+		case D3D12_COMMAND_LIST_TYPE_DIRECT:
+			queue = &mCQDirect;
+			break;
+		case D3D12_COMMAND_LIST_TYPE_COMPUTE:
+			queue = &mCQCompute;
+			break;
+		case D3D12_COMMAND_LIST_TYPE_COPY:
+			queue = &mCQCopy;
+			break;
+		default:
+			assert(false && "Invalid command queue type.");
+		}
+
+		return *queue;
+	}
+
+	void AddCentralResourceStateTracker(ID3D12Resource* resource, D3D12_RESOURCE_STATES initial_state) {
+		mCRST.AddTracker(resource, initial_state);
+	}
+
+	LockedCentralResourceStateMap ViewCentralResourceStateTracker() {
+		return mCRST.ViewLocked();
+	}
+
+	CPUDescriptorRange RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors);
+
+	void ReleaseCPUVisibleDescriptors();
+
+	void flush() {
+		mCQDirect.Flush();
+		mCQCompute.Flush();
+		mCQCopy.Flush();
+	}
+
+	std::unique_ptr<SwapChain> CreateSwapChain(HWND hWnd, bool vSync);
+
+private:
+
+	Device mDevice;
+	CommandQueue mCQDirect;
+	CommandQueue mCQCompute;
+	CommandQueue mCQCopy;
+
+	std::unique_ptr<CPUDescriptorAllocator> mCPUDescriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES];
+	CentralResourceStateTracker mCRST;
+};
