@@ -13,10 +13,6 @@ public:
         return mResource.Get(); 
     }
 
-    Microsoft::WRL::ComPtr<ID3D12Resource> GetComPtr() const noexcept {
-        return mResource;
-    }
-
     D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress() const noexcept { 
         return mAddress;
     }

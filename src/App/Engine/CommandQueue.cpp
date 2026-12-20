@@ -5,7 +5,7 @@
 
 #include "App/Common/ThrowIfFailed.h"
 #include "Tools/UniqueHandle.h"
-#include "D3D12/CommandList.h"
+#include "App/Engine/CommandList.h"
 
 CommandQueue::CommandQueue(
 	Device& device,
@@ -44,7 +44,7 @@ void CommandQueue::SubmitCommandList(std::unique_ptr<CommandList> list) {
 		throw std::invalid_argument("nullptr");
 
 	ThrowIfFailed(
-		list->command_list->Close()
+		list->command_list->Close() DO NOT CLOSE THE LIST HERE!!! CLOSE IN EXECCUTE
 	);
 	std::lock_guard lock(mSubmitListLock);
 	mSubmissions.push_back(std::move(list));
@@ -74,26 +74,10 @@ std::unique_ptr<CommandList> CommandQueue::GetCommandList()
 		}
 	}
 
-	if (list)
-	{
-		ThrowIfFailed(
-			list->command_allocator->Reset()
-		);
-	}
-	else
-	{
-		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> allocator = mDevice.CreateCommandAllocator(mType);
-		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList1> command_list = mDevice.CreateGraphicsCommandList(mType);
+	if (!list)
+		list = std::make_unique<CommandList>(mDevice, mType);
 
-		list = std::make_unique<CommandList>(
-			std::move(allocator),
-			std::move(command_list)
-		);
-	}
-
-	ThrowIfFailed(
-		list->command_list->Reset(list->command_allocator.Get(), nullptr)
-	);
+	list->Reset();
 
 	return list;
 }

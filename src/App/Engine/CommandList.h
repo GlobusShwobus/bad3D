@@ -8,19 +8,40 @@
 
 #include <App/Engine/Device.h>
 
+class RootSignature;
+class GPUDescriptorStager;
 class DynamicUploadBuffer;
 class ResourceStateTracker;
-class GPUDescriptorStager;
+class LockedCentralResourceStateMap;
 class GPUResource;
 
 class CommandList
 {
 public:
 
-	void TransitionBarrier(ID3D12Resource* resource, D3D12_RESOURCE_STATES state_after, uint32_t subResource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, bool flush_barriers = false);
-	void TransitionBarrier(const GPUResource& resource, D3D12_RESOURCE_STATES state_after, uint32_t subResource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, bool flush_barriers = false);
+	D3D12_COMMAND_LIST_TYPE GetCommandListType() const {
+		return mType;
+	}
+
+	ID3D12GraphicsCommandList2* GetID3D12GraphicsCommandList() const {
+		return mID3D12CommandList.Get();
+	}
+
+	// Transition a resource to some state. The before state does not have to be known because there might be many
+	// command lists in different threads wishing to transition a resource. The before states should be resolved before
+	// the command queue executes the commands.
+	void TransitionBarrier(ID3D12Resource* resource, D3D12_RESOURCE_STATES state_after, uint32_t subResource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, bool flush_barriers = false);	
 	
-	void CopyResource(GPUResource& dstRes, const GPUResource& srcRes);
+	// Add a UAV barrier to ensure that any writes to a resource have completed before reading from the resource
+	void UAVBarrier(ID3D12Resource* resource = nullptr, bool flush_barriers = false);
+	
+	// Add an aliasing barrier to indicate a transition between usages of two different resources that occupy the same space in a heap
+	void AliasingBarrier(ID3D12Resource* before = nullptr, ID3D12Resource* after = nullptr, bool flush_barriers = false);
+
+	void FlushResourceBarriers();
+
+
+	void CopyResource(ID3D12Resource* dstRes, ID3D12Resource* srcRes);
 
 
 	void SetGraphicsDynamicConstantBuffer(uint32_t root_index, uint64_t size_in_bytes, const void* data);
@@ -28,7 +49,7 @@ public:
 	void SetShaderResourceView(
 		uint32_t root_table_index,
 		uint32_t offset_in_root_table,
-		const GPUResource& resource,          //these two should be combined prob
+		ID3D12Resource* resource,             //these two should be combined prob but don't have shader/texture class
 		D3D12_CPU_DESCRIPTOR_HANDLE CPUHandle,//
 		D3D12_RESOURCE_STATES stateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
 		UINT firstSubresource = 0,
@@ -36,11 +57,41 @@ public:
 
 	void Draw(uint32_t vertex_count, uint32_t instance_count, uint32_t start_vertex, uint32_t start_instance);
 
+	void SetDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE type, ID3D12DescriptorHeap* heap) {
+		if (mDescriptorHeaps[type] != heap) {
+			mDescriptorHeaps[type] = heap;
+			BindDescriptorHeaps();
+		}
+	}
+
+	void Close(LockedCentralResourceStateMap& global_state_map);
+
 protected:
 
-	void FlushResourceBarriers();
+	friend class CommandQueue;
 
-	void TrackResource(Microsoft::WRL::ComPtr<ID3D12Object> object);
+	CommandList(Device& device, D3D12_COMMAND_LIST_TYPE type);
+
+
+	void TrackResource(ID3D12Object* object);
+
+	void BindDescriptorHeaps() const {
+		uint32_t numHeaps = 0;
+		ID3D12DescriptorHeap* heaps[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES] = {};
+
+		for (uint32_t i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i)
+		{
+			ID3D12DescriptorHeap* descriptorHeap = mDescriptorHeaps[i];
+			if (descriptorHeap)
+				heaps[numHeaps++] = descriptorHeap;
+		}
+
+		mID3D12CommandList->SetDescriptorHeaps(numHeaps, heaps);
+	}
+
+	void Reset();
+
+	void ReleaseTrackedObjects();
 
 private:
 
@@ -62,7 +113,7 @@ private:
 
 	// Resource state tracker is used by the command list to track (per command list)
 	// the current state of a resource.
-	std::unique_ptr<ResourceStateTracker> mResourceTracker;
+	std::unique_ptr<ResourceStateTracker> mResourceStateTracker;
 
 	// The GPU descriptor stager allows for CPU visible descriptors to be staged for the GPU
 	std::unique_ptr<GPUDescriptorStager> mGPUDescriptorSagers[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES];

@@ -36,16 +36,10 @@
     <ClCompile Include="src\App\Resource\DynamicUploadBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Resource\ResourceStateTracker.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\App\Descriptor\CPUDescriptorAllocator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\App\Descriptor\CPUDescriptorRange.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\App\Descriptor\GPUDescriptorStager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\App\Pipeline\RootSignature.cpp">
@@ -75,9 +69,6 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\App\Engine\CommandQueue.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\D3D12\CommandList.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Model\Mesh.h">
@@ -119,16 +110,10 @@
     <ClInclude Include="src\App\Resource\GPUResourceAlloc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\ResourceStateTracker.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\App\Descriptor\CPUDescriptorAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\App\Descriptor\CPUDescriptorRange.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\App\Descriptor\GPUDescriptorStager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\App\Pipeline\RootSignature.h">
