@@ -1,10 +1,10 @@
-#include "App/Pipeline/RootSignature.h"
+#include "Graphics/Pipeline/RootSignature.h"
 
 #include <assert.h>
 #include <stdexcept>
 
-#include "App/Common/ThrowIfFailed.h"
-#include "App/Common/Defs.h"
+#include "Graphics/Common/ThrowIfFailed.h"
+#include "Graphics/Common/Defs.h"
 
 static uint32_t ParamDWORDCost(const D3D12_ROOT_PARAMETER1& param)
 {

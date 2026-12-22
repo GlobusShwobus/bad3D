@@ -5,9 +5,9 @@
 
 #include <d3d12.h>
 
-#include "App/Common/Defs.h"
+#include "Graphics/Common/Defs.h"
 #include "Tools/ViewPtr.h"
-#include "App/Engine/Device.h"
+#include "Graphics/Engine/Device.h"
 
 class GPUResourceAlloc;
 class GPUResourcePage;

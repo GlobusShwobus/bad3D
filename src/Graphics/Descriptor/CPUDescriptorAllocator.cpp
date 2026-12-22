@@ -1,11 +1,11 @@
-#include "App/Descriptor/CPUDescriptorAllocator.h"
+#include "Graphics/Descriptor/CPUDescriptorAllocator.h"
 
 #include <stdexcept>
 #include <map>
 #include <wrl/client.h>
 
-#include "App/Engine/Device.h"
-#include "App/Descriptor/CPUDescriptorRange.h"
+#include "Graphics/Engine/Device.h"
+#include "Graphics/Descriptor/CPUDescriptorRange.h"
 
 class CPUDescriptorBiMap
 {

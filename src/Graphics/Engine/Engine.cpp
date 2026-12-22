@@ -1,10 +1,10 @@
-#include "App/Engine/Engine.h"
+#include "Graphics/Engine/Engine.h"
 
 #include <map>
 
-#include "App/Descriptor/CPUDescriptorRange.h"
-#include "App/Descriptor/CPUDescriptorAllocator.h"
-#include "App/Engine/SwapChain.h"
+#include "Graphics/Descriptor/CPUDescriptorRange.h"
+#include "Graphics/Descriptor/CPUDescriptorAllocator.h"
+#include "Graphics/Engine/SwapChain.h"
 
 
 // Only the engine can create windows but the engine can not own the windows due to

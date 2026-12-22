@@ -4,7 +4,7 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 
-#include "App/Descriptor/CPUDescriptorRange.h"
+#include "Graphics/Descriptor/CPUDescriptorRange.h"
 
 /*
 

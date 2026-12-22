@@ -1,8 +1,8 @@
-#include "App/Resource/GPUResource.h"
+#include "Graphics/Resource/GPUResource.h"
 
 #include <stdexcept>
 
-#include "App/Common/Defs.h"
+#include "Graphics/Common/Defs.h"
 
 GPUResource::GPUResource(
     Microsoft::WRL::ComPtr<ID3D12Resource> resource

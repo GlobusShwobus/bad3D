@@ -1,5 +1,5 @@
-#include "App/Descriptor/CPUDescriptorRange.h"
-#include "App/Descriptor/CPUDescriptorAllocator.h"
+#include "Graphics/Descriptor/CPUDescriptorRange.h"
+#include "Graphics/Descriptor/CPUDescriptorAllocator.h"
 
 CPUDescriptorRange::~CPUDescriptorRange() {
 	Free();

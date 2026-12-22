@@ -1,8 +1,8 @@
-#include "App/Engine/Device.h"
+#include "Graphics/Engine/Device.h"
 
 #include <dxgi1_6.h>
-#include "App/Resource/GPUResource.h"
-#include "App/Common/ThrowIfFailed.h"
+#include "Graphics/Resource/GPUResource.h"
+#include "Graphics/Common/ThrowIfFailed.h"
 
 Device::Device(bool WARP)
 {

@@ -1,13 +1,13 @@
-#include "App/Engine/SwapChain.h"
+#include "Graphics/Engine/SwapChain.h"
 
 #include <stdexcept>
 
-#include "App/Common/Defs.h"
-#include "App/Common/ThrowIfFailed.h"
-#include "App/Engine/Device.h"
-#include "App/Engine/CommandQueue.h"
-#include "App/Engine/Engine.h"
-#include "App/Engine/CommandList.h"
+#include "Graphics/Common/Defs.h"
+#include "Graphics/Common/ThrowIfFailed.h"
+#include "Graphics/Engine/Device.h"
+#include "Graphics/Engine/CommandQueue.h"
+#include "Graphics/Engine/Engine.h"
+#include "Graphics/Engine/CommandList.h"
 
 SwapChain::SwapChain(
 	Engine& engine,
@@ -112,7 +112,7 @@ uint64_t SwapChain::Present()
 	
 	queue.SubmitCommandList(std::move(list));
 
-	mFenceValues[mCurrentBBIndex] = queue.Execute(mEngine.GetCentralResourceStateTracker());
+	mFenceValues[mCurrentBBIndex] = queue.Execute();
 
 	// determine sync interval and flags
 	UINT syncInterval = mVSync ? 1 : 0;

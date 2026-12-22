@@ -1,11 +1,11 @@
-#include "App/Resource/DynamicUploadBuffer.h"
+#include "Graphics/Resource/DynamicUploadBuffer.h"
 
 #include <new>
 #include <stdexcept>
 
-#include "App/Resource/GPUResource.h"
-#include "App/Resource/GPUResourceAlloc.h"
-#include "App/Common/ThrowIfFailed.h"
+#include "Graphics/Resource/GPUResource.h"
+#include "Graphics/Resource/GPUResourceAlloc.h"
+#include "Graphics/Common/ThrowIfFailed.h"
 #include "Tools/Align.h"
 
 class GPUResourcePage

@@ -1,19 +1,21 @@
-#include "App/Engine/CommandQueue.h"
+#include "Graphics/Engine/CommandQueue.h"
 
 #include <utility>
 #include <stdexcept>
 
-#include "App/Common/ThrowIfFailed.h"
+#include "Graphics/Common/ThrowIfFailed.h"
 #include "Tools/UniqueHandle.h"
-#include "App/Engine/CommandList.h"
-#include "App/Resource/CentralResourceStateTracker.h"
+#include "Graphics/Engine/CommandList.h"
+#include "Graphics/Resource/CentralResourceStateTracker.h"
 
 CommandQueue::CommandQueue(
 	Device& device,
+	CentralResourceStateTracker& tracker,
 	D3D12_COMMAND_LIST_TYPE type,
 	D3D12_FENCE_FLAGS flags
 )
-	:mDevice(device)
+	: mDevice(device)
+	, mResoruceStateTracker(tracker)
 	, mType(type)
 	, mFenceCounter(0ull)
 {
@@ -79,7 +81,7 @@ std::unique_ptr<CommandList> CommandQueue::GetCommandList()
 	return list;
 }
 
-uint64_t CommandQueue::Execute(CentralResourceStateTracker& global_tracker)
+uint64_t CommandQueue::Execute()
 {
 	// lock the execute method
 	std::lock_guard execute_guard(mExecuteLock);
@@ -103,14 +105,14 @@ uint64_t CommandQueue::Execute(CentralResourceStateTracker& global_tracker)
 
 	uint64_t signal = 0;
 	{
-		std::lock_guard tracker_guard(global_tracker);
+		std::lock_guard tracker_guard(mResoruceStateTracker);
 
 		for (auto& list : submitted) {
 			auto pending = GetCommandList(); // locks in flight list
 			// the real worker command list tracked resource states not knowing before states
 			// to resolve it another a pending list is required
 			// the data is resolved into the pending list, both are closed then the pending list gets pushed FIRST
-			list->CloseAndResolve(pending->GetID3D12GraphicsCommandList(), global_tracker);
+			list->CloseAndResolve(pending->GetID3D12GraphicsCommandList(), mResoruceStateTracker);
 			pending->Close();
 
 			batch.push_back(pending->GetID3D12GraphicsCommandList());
@@ -165,12 +167,12 @@ void CommandQueue::Flush() {
 	}
 	WaitUntilCompletion(value, INFINITE);
 
-	std::lock_guard guard(mFlightListLock);
-	for (auto& entry : mInFlightLists) {
-		if (entry.signal > value) continue; // submitted after this flush
-		for (auto& list : entry.lists)
-			list->ReleaseTrackedObjects();
-	}
+	//std::lock_guard guard(mFlightListLock);
+	//for (auto& entry : mInFlightLists) {
+	//	if (entry.signal > value) continue; // submitted after this flush
+	//	for (auto& list : entry.lists)
+	//		list->ReleaseTrackedObjects();
+	//}
 }
 
 

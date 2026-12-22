@@ -6,7 +6,7 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 
-#include "App/Resource/ResourceState.h"
+#include "Graphics/Resource/ResourceState.h"
 
 class CentralResourceStateTracker
 {

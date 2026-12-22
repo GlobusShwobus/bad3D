@@ -1,4 +1,4 @@
-#include "App/Engine/CommandList.h"
+#include "Graphics/Engine/CommandList.h"
 
 #include <assert.h>
 #include <unordered_map>
@@ -6,17 +6,17 @@
 #include <functional>
 #include <stdexcept>
 
-#include "App/Pipeline/RootSignature.h"
-#include "App/Resource/ResourceState.h"
-#include "App/Resource/GPUResource.h"
-#include "App/Resource/GPUResourceAlloc.h"
-#include "App/Resource/DynamicUploadBuffer.h"
+#include "Graphics/Pipeline/RootSignature.h"
+#include "Graphics/Resource/ResourceState.h"
+#include "Graphics/Resource/GPUResource.h"
+#include "Graphics/Resource/GPUResourceAlloc.h"
+#include "Graphics/Resource/DynamicUploadBuffer.h"
 
-#include "App/Resource/CentralResourceStateTracker.h"
+#include "Graphics/Resource/CentralResourceStateTracker.h"
 
-#include "App/Common/ThrowIfFailed.h"
-#include "Tools/ViewPtr.h"
-#include "App/Common/Defs.h"
+#include "Graphics/Common/ThrowIfFailed.h"
+#include "Graphics/ViewPtr.h"
+#include "Graphics/Common/Defs.h"
 
 
 class ResourceStateTracker

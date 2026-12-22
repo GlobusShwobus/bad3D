@@ -9,10 +9,10 @@
 
 #include <d3d12.h>
 #include <wrl/client.h>
-#include "App/Engine/Device.h"
+#include "Graphics/Engine/Device.h"
+#include "Graphics/Resource/CentralResourceStateTracker.h"
 
 class CommandList;
-class CentralResourceStateTracker;
 
 class CommandQueue {
 public:
@@ -21,7 +21,7 @@ public:
 
 	std::unique_ptr<CommandList> GetCommandList();
 
-	uint64_t Execute(CentralResourceStateTracker& global_tracker);
+	uint64_t Execute();
 
 	// stalls the thread until completion
 	// free threaded
@@ -50,6 +50,7 @@ protected:
 
 	CommandQueue(
 		Device& device,
+		CentralResourceStateTracker& tracker,
 		D3D12_COMMAND_LIST_TYPE type,
 		D3D12_FENCE_FLAGS flags = D3D12_FENCE_FLAG_NONE
 	);
@@ -67,6 +68,8 @@ private:
 	uint64_t Signal();
 
 	Device& mDevice;
+	CentralResourceStateTracker& mResoruceStateTracker;
+
 	D3D12_COMMAND_LIST_TYPE mType;
 
 	Microsoft::WRL::ComPtr<ID3D12CommandQueue> mID3D12CommandQueue;

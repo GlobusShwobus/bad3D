@@ -24,40 +24,40 @@
     <ClCompile Include="src\badMain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Engine\CommandQueue.cpp">
+    <ClCompile Include="src\Graphics\Engine\CommandQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Demo\DemoCube2.cpp">
       <Filter>demos</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Engine\SwapChain.cpp">
+    <ClCompile Include="src\Graphics\Engine\SwapChain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Resource\DynamicUploadBuffer.cpp">
+    <ClCompile Include="src\Graphics\Resource\DynamicUploadBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Descriptor\CPUDescriptorAllocator.cpp">
+    <ClCompile Include="src\Graphics\Descriptor\CPUDescriptorAllocator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Descriptor\CPUDescriptorRange.cpp">
+    <ClCompile Include="src\Graphics\Descriptor\CPUDescriptorRange.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Pipeline\RootSignature.cpp">
+    <ClCompile Include="src\Graphics\Pipeline\RootSignature.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Engine\Device.cpp">
+    <ClCompile Include="src\Graphics\Engine\Device.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Engine\Engine.cpp">
+    <ClCompile Include="src\Graphics\Engine\Engine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Common\ThrowIfFailed.cpp">
+    <ClCompile Include="src\Graphics\Common\ThrowIfFailed.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Resource\GPUResource.cpp">
+    <ClCompile Include="src\Graphics\Resource\GPUResource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\App\Engine\CommandList.cpp">
+    <ClCompile Include="src\Graphics\Engine\CommandList.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -68,10 +68,10 @@
     <ClInclude Include="src\Demo\IScene.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Engine\CommandQueue.h">
+    <ClInclude Include="src\Graphics\Engine\CommandQueue.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Model\Mesh.h">
+    <ClInclude Include="src\Demo\Mesh.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Demo\DemoCube2.h">
@@ -80,13 +80,13 @@
     <ClInclude Include="src\Tools\Random.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\IndexView.h">
+    <ClInclude Include="src\Graphics\Resource\IndexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Demo\InputState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Engine\SwapChain.h">
+    <ClInclude Include="src\Graphics\Engine\SwapChain.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Tools\UniqueHandle.h">
@@ -95,52 +95,55 @@
     <ClInclude Include="src\Tools\SystemClock.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\GPUResource.h">
+    <ClInclude Include="src\Graphics\Resource\GPUResource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Tools\Align.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\VertexView.h">
+    <ClInclude Include="src\Graphics\Resource\VertexView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\DynamicUploadBuffer.h">
+    <ClInclude Include="src\Graphics\Resource\DynamicUploadBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\GPUResourceAlloc.h">
+    <ClInclude Include="src\Graphics\Resource\GPUResourceAlloc.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Descriptor\CPUDescriptorAllocator.h">
+    <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Descriptor\CPUDescriptorRange.h">
+    <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorRange.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Pipeline\RootSignature.h">
+    <ClInclude Include="src\Graphics\Pipeline\RootSignature.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Engine\Device.h">
+    <ClInclude Include="src\Graphics\Engine\Device.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Engine\Engine.h">
+    <ClInclude Include="src\Graphics\Engine\Engine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\CentralResourceStateTracker.h">
+    <ClInclude Include="src\Graphics\Resource\CentralResourceStateTracker.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Resource\ResourceState.h">
+    <ClInclude Include="src\Graphics\Resource\ResourceState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Pipeline\PipelineStateSubobject.h">
+    <ClInclude Include="src\Graphics\Pipeline\PipelineStateSubobject.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Common\ThrowIfFailed.h">
+    <ClInclude Include="src\Graphics\Common\ThrowIfFailed.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Common\Defs.h">
+    <ClInclude Include="src\Graphics\Common\Defs.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\App\Engine\CommandList.h">
+    <ClInclude Include="src\Graphics\Engine\CommandList.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Demo\Events.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

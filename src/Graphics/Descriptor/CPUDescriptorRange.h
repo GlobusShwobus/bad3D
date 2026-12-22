@@ -4,7 +4,7 @@
 #include <d3d12.h>
 
 #include "Tools/ViewPtr.h"
-#include "App/Common/Defs.h"
+#include "Graphics/Common/Defs.h"
 
 class CPUDescriptorAllocator;
 

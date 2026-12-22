@@ -1,157 +1,117 @@
 #pragma once
 
-enum class MouseButtonType : unsigned int
-{
-    Left,
-    Right,
-    Middle,
-    Count
-};
+#include <bitset>
+#include "Demo/Events.h"
 
-class KeyboardState
-{
+class KeyboardState {
 public:
 
-    constexpr KeyboardState() noexcept
-        :mKeys{ false }
-    {}
-
-    constexpr const bool* const keys() const noexcept {  return mKeys;  }
-    constexpr bool is_pressed(unsigned char key) const noexcept { return mKeys[key]; }
-    constexpr void set_up(unsigned long long param) noexcept { mKeys[param] = false; }
-    constexpr void set_down(unsigned long long param) noexcept {  mKeys[param] = true; }
-
-private:
-    bool mKeys[256];
-};
-
-class MousePosState
-{
-public:
-
-    constexpr MousePosState() noexcept
-        :mPosX(0), mPosY(0)
-    { }
-
-    constexpr int pos_x() const noexcept { return mPosX;  }
-    constexpr int pos_y() const noexcept { return mPosY;  }
-    constexpr void set(int x, int y) noexcept { mPosX = x; mPosY = y;  }
-    constexpr void shift(int deltaX, int deltaY) noexcept { mPosX += deltaX; mPosY += deltaY; }
-
-private:
-    int mPosX;
-    int mPosY;
-};
-
-class MouseWheelState
-{
-public:
-    constexpr MouseWheelState() noexcept
-        :mWheelDelta(0), mWheelDeltaNormalized(0.0f)
-    {}
-    
-    constexpr int units() const noexcept { 
-        return mWheelDelta; 
+    void Set(const KeyEvent& e) noexcept {
+        const auto k = static_cast<size_t>(e.key);
+        if (k >= kCount) return;
+        if (e.down) {
+            if (!mDown[k])
+                mPressed[k] = true;  
+            mDown[k] = true;
+        }
+        else {
+            if (mDown[k])
+                mReleased[k] = true;
+            mDown[k] = false;
+        }
     }
 
-    constexpr float normalized() const noexcept { 
-        return mWheelDeltaNormalized;
+    void BeginFrame() noexcept {
+        mPressed.reset(); 
+        mReleased.reset(); 
     }
 
-    constexpr void accumulate(int delta, int wheel_delta_per_indent) noexcept {
-        mWheelDelta += delta;
-        mWheelDeltaNormalized += delta / static_cast<float>(wheel_delta_per_indent);
+    // on focus loss
+    void ReleaseAll() noexcept { 
+        mDown.reset();
+    }  
+
+    bool IsDown(Key k) const noexcept {
+        return mDown[size_t(k)]; 
     }
 
-    constexpr void reset() noexcept {
-        mWheelDelta = 0;
-        mWheelDeltaNormalized = 0; 
+    bool WasPressed(Key k) const noexcept { 
+        return mPressed[size_t(k)]; 
+    }
+
+    bool WasReleased(Key k) const noexcept {
+        return mReleased[size_t(k)]; 
     }
 
 private:
-
-    int mWheelDelta;
-    float mWheelDeltaNormalized;
+    static constexpr size_t kCount = size_t(Key::Count);
+    std::bitset<kCount> mDown, mPressed, mReleased;
 };
 
-class MouseButtonsState
-{
+class MouseState {
 public:
+    static constexpr int kWheelDelta = 120; // same value as WHEEL_DELTA, no Windows header
 
-    constexpr MouseButtonsState() noexcept
-        :mButtons{ false } 
-    {}
-
-    constexpr bool is_down(MouseButtonType button) const noexcept {
-        return mButtons[(unsigned long long)(button)] == true;
+    void Set(const MouseMoveEvent& e) noexcept {
+        mX = e.x;
+        mY = e.y;
+        mDX += e.dx;
+        mDY += e.dy;
     }
 
-    constexpr void set_up(MouseButtonType button) noexcept { 
-        mButtons[(unsigned long long)(button)] = false; 
+    void Set(const MouseButtonEvent& e) noexcept {
+        mX = e.x;
+        mY = e.y;
+        const auto b = size_t(e.button);
+        if (b >= kButtons) 
+            return;
+
+        if (e.down) {
+            if (!mDown[b]) 
+                mPressed[b] = true;
+            mDown[b] = true;
+        }
+        else {
+            if (mDown[b]) 
+                mReleased[b] = true;
+            mDown[b] = false; 
+        }
     }
 
-    constexpr void set_down(MouseButtonType button) noexcept { 
-        mButtons[(unsigned long long)(button)] = true; 
+    void Set(const MouseWheelEvent& e) noexcept {
+        mX = e.x; mY = e.y;
+        mWheelUnits += e.delta;
+        mWheelNotches += e.delta / float(kWheelDelta);
+    }
+
+    void BeginFrame() noexcept {
+        mDX = mDY = 0;
+        mWheelUnits = 0; mWheelNotches = 0.0f;
+        mPressed.reset(); mReleased.reset();
+    }
+
+    void ReleaseAll() noexcept { mDown.reset(); }
+
+    int   X() const noexcept { return mX; }
+    int   Y() const noexcept { return mY; }
+    int   DX() const noexcept { return mDX; }
+    int   DY() const noexcept { return mDY; }
+    int   WheelUnits() const noexcept { return mWheelUnits; }
+    float WheelNotches() const noexcept { return mWheelNotches; }
+
+    bool IsDown(MouseButtonType b) const noexcept { 
+        return mDown[size_t(b)]; 
+    }
+    bool WasPressed(MouseButtonType b) const noexcept {
+        return mPressed[size_t(b)]; 
+    }
+    bool WasReleased(MouseButtonType b) const noexcept {
+        return mReleased[size_t(b)]; 
     }
 
 private:
-    bool mButtons[(unsigned long long)(MouseButtonType::Count)];
-};
-
-class MouseState
-{
-public:
-    constexpr MouseState() noexcept = default;
-
-    constexpr const MousePosState& position() const noexcept {
-        return mPos; 
-    }
-    constexpr MousePosState& position() noexcept {
-        return mPos;
-    }
-
-    constexpr const MouseWheelState& wheel() const noexcept {
-        return mWheel; 
-    }
-    constexpr MouseWheelState& wheel() noexcept {
-        return mWheel;
-    }
-
-    constexpr const MouseButtonsState& button() const noexcept {
-        return mButton;
-    }
-    constexpr MouseButtonsState& button() noexcept {
-        return mButton;
-    }
-
-private:
-    MousePosState mPos;
-    MouseWheelState mWheel;
-    MouseButtonsState mButton;
-};
-
-class InputState
-{
-public:
-
-    constexpr const MouseState& mouse() const noexcept {
-        return mMouse;
-    }
-
-    constexpr MouseState& mouse() noexcept {
-        return mMouse;
-    }
-
-
-    constexpr const KeyboardState& keyboard() const noexcept {
-        return mKeyboard;
-    }
-
-    constexpr KeyboardState& keyboard() noexcept {
-        return mKeyboard;
-    }
-
-private:
-    KeyboardState mKeyboard;
-    MouseState mMouse;
+    static constexpr size_t kButtons = size_t(MouseButtonType::MB_RESERVED);
+    int mX = 0, mY = 0, mDX = 0, mDY = 0, mWheelUnits = 0;
+    float mWheelNotches = 0.0f;
+    std::bitset<kButtons> mDown, mPressed, mReleased;
 };

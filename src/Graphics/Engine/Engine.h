@@ -2,9 +2,9 @@
 
 #include <memory>
 
-#include "App/Engine/Device.h"
-#include "App/Engine/CommandQueue.h"
-#include "App/Resource/CentralResourceStateTracker.h"
+#include "Graphics/Engine/Device.h"
+#include "Graphics/Engine/CommandQueue.h"
+#include "Graphics/Resource/CentralResourceStateTracker.h"
 
 class SwapChain;
 class CPUDescriptorRange;
