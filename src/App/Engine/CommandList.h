@@ -12,7 +12,7 @@ class RootSignature;
 class GPUDescriptorStager;
 class DynamicUploadBuffer;
 class ResourceStateTracker;
-class LockedCentralResourceStateMap;
+class CentralResourceStateTracker;
 class GPUResource;
 
 class CommandList
@@ -46,6 +46,9 @@ public:
 
 	void SetGraphicsDynamicConstantBuffer(uint32_t root_index, uint64_t size_in_bytes, const void* data);
 
+	void SetGraphicsRootSignature(const RootSignature& rootSignature);
+	void SetPipelineState(ID3D12PipelineState* pipelineState);
+
 	void SetShaderResourceView(
 		uint32_t root_table_index,
 		uint32_t offset_in_root_table,
@@ -64,14 +67,16 @@ public:
 		}
 	}
 
-	void Close(LockedCentralResourceStateMap& global_state_map);
+	void Close();
+	void CloseAndResolve(ID3D12GraphicsCommandList* pending_command_list, CentralResourceStateTracker& global_state_map);
+
+	~CommandList() = default;
 
 protected:
 
 	friend class CommandQueue;
 
 	CommandList(Device& device, D3D12_COMMAND_LIST_TYPE type);
-
 
 	void TrackResource(ID3D12Object* object);
 
@@ -116,7 +121,8 @@ private:
 	std::unique_ptr<ResourceStateTracker> mResourceStateTracker;
 
 	// The GPU descriptor stager allows for CPU visible descriptors to be staged for the GPU
-	std::unique_ptr<GPUDescriptorStager> mGPUDescriptorSagers[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES];
+	static constexpr uint32_t STAGER_COUNT = 2u;
+	std::unique_ptr<GPUDescriptorStager> mGPUDescriptorSagers[STAGER_COUNT];
 
 	// Keep track of the currently bound descriptor heaps. Only change descriptor heaps if
 	// they are different than the currently bound descriptor heaps.

@@ -79,7 +79,7 @@ public:
 		FlushBarriers(command_list, mResourceBarriers);
 	}
 
-	void ResolveAndCommitPendingBarriers(ID3D12GraphicsCommandList* command_list, const LockedCentralResourceStateMap& central_map) {
+	void ResolveAndCommitPendingBarriers(ID3D12GraphicsCommandList* command_list, const CentralResourceStateTracker& central_map) {
 		std::vector<D3D12_RESOURCE_BARRIER> resource_barriers;
 		resource_barriers.reserve(mPendingResourceBarriers.size());
 
@@ -122,7 +122,7 @@ public:
 		FlushBarriers(command_list, resource_barriers);
 	}
 
-	void CommitFinalKnownStatesToGlobal(LockedCentralResourceStateMap& central)
+	void CommitFinalKnownStatesToGlobal(CentralResourceStateTracker& central)
 	{
 		// commit final resource states to the global resource state map
 		for (const auto& resource_state : mLocalResourceMap)
@@ -300,7 +300,8 @@ public:
 		mCurrentHeapFreeHandles = 0;
 		mRootTableBitMap = 0;
 		mStaleTableBitMap = 0;
-
+		mRootSignatureParsed = false;
+		
 		// reset the table cache (whole thing, not just param count)
 		for (int i = 0; i < ROOT_SIGNATURE_ROOT_PARAMETER_COUNT_MAX; i++)
 			mRootParams[i].Reset();
@@ -440,6 +441,28 @@ private:
 	uint32_t                    mCurrentHeapFreeHandles;
 };
 
+
+CommandList::CommandList(Device& device, D3D12_COMMAND_LIST_TYPE type)
+	: mDevice(device)
+	, mType(type)
+	, mRootSignature(nullptr)
+	, mPipelineState(nullptr)
+	, mDescriptorHeaps{nullptr}
+{
+	mID3D12CommandList = mDevice.CreateGraphicsCommandList(mType);
+	mID3D12CommandAllocator = mDevice.CreateCommandAllocator(mType);
+
+	mUploadBuffer = std::make_unique<DynamicUploadBuffer>(device);
+
+	mResourceStateTracker = std::make_unique<ResourceStateTracker>();
+
+	for (int i = 0; i < STAGER_COUNT; ++i)
+		mGPUDescriptorSagers[i] =
+			std::make_unique<GPUDescriptorStager>(device, static_cast<D3D12_DESCRIPTOR_HEAP_TYPE>(i));
+
+	mID3D12CommandList->Reset(mID3D12CommandAllocator.Get(), nullptr);
+}
+
 void CommandList::TransitionBarrier(ID3D12Resource* resource, D3D12_RESOURCE_STATES state_after, uint32_t subResource, bool flush_barriers) {
 	if (resource) {
 		D3D12_RESOURCE_BARRIER barrier{};
@@ -507,6 +530,38 @@ void CommandList::SetGraphicsDynamicConstantBuffer(uint32_t root_index, uint64_t
 	mID3D12CommandList->SetGraphicsRootConstantBufferView(root_index, heap_allocation.GPUVirtualAddress());
 }
 
+void CommandList::SetGraphicsRootSignature(const RootSignature& rootSignature)
+{
+	auto id3d12rootsig = rootSignature.GetID3D12RootSignature();
+
+	assert(id3d12rootsig);
+
+	if (mRootSignature != id3d12rootsig) {
+		mRootSignature = id3d12rootsig;
+
+		for (int i = 0; i < STAGER_COUNT; ++i)
+			mGPUDescriptorSagers[i]->ParseRootSignature(rootSignature);
+
+		mID3D12CommandList->SetGraphicsRootSignature(mRootSignature);
+
+		TrackResource(mRootSignature);
+	}
+}
+
+void CommandList::SetPipelineState(ID3D12PipelineState* pipelineState)
+{
+	assert(pipelineState);
+
+	if (mPipelineState != pipelineState)
+	{
+		mPipelineState = pipelineState;
+
+		mID3D12CommandList->SetPipelineState(mPipelineState);
+
+		TrackResource(mPipelineState);
+	}
+}
+
 void CommandList::SetShaderResourceView(
 	uint32_t root_table_index,
 	uint32_t offset_in_root_table,
@@ -532,48 +587,29 @@ void CommandList::Draw(uint32_t vertex_count, uint32_t instance_count, uint32_t 
 {
 	FlushResourceBarriers();
 
-	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i)
+	for (int i = 0; i < STAGER_COUNT; ++i)
 		mGPUDescriptorSagers[i]->CommitForDraw(*this);
 
 	mID3D12CommandList->DrawInstanced(vertex_count, instance_count, start_vertex, start_instance);
 }
 
-void CommandList::Close(LockedCentralResourceStateMap& global_state_map)
+void CommandList::Close() {
+	FlushResourceBarriers();
+	ThrowIfFailed(mID3D12CommandList->Close());
+}
+
+void CommandList::CloseAndResolve(ID3D12GraphicsCommandList* pending_command_list, CentralResourceStateTracker& global_state_map)
 {
 	// flush any resolved barriers
 	FlushResourceBarriers();
 
+	ThrowIfFailed(mID3D12CommandList->Close());
+
 	// resolve and flush pending barriers
-	mResourceStateTracker->ResolveAndCommitPendingBarriers(mID3D12CommandList.Get(), global_state_map);
+	mResourceStateTracker->ResolveAndCommitPendingBarriers(pending_command_list, global_state_map);
 
 	// commit final states to global
 	mResourceStateTracker->CommitFinalKnownStatesToGlobal(global_state_map);
-
-	// close the cm
-	mID3D12CommandList->Close();
-}
-
-CommandList::CommandList(Device& device, D3D12_COMMAND_LIST_TYPE type)
-	: mDevice(device)
-	, mType(type)
-	, mRootSignature(nullptr)
-	, mPipelineState(nullptr)
-{
-	mID3D12CommandList = mDevice.CreateGraphicsCommandList(mType);
-	mID3D12CommandAllocator = mDevice.CreateCommandAllocator(mType);
-
-	mUploadBuffer = std::make_unique<DynamicUploadBuffer>(device);
-
-	mResourceStateTracker = std::make_unique<ResourceStateTracker>();
-
-	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i)
-	{
-		mGPUDescriptorSagers[i] =
-			std::make_unique<GPUDescriptorStager>(device, static_cast<D3D12_DESCRIPTOR_HEAP_TYPE>(i));
-		mDescriptorHeaps[i] = nullptr;
-	}
-
-	mID3D12CommandList->Reset(mID3D12CommandAllocator.Get(), nullptr);
 }
 
 void CommandList::TrackResource(ID3D12Object* object) {
@@ -589,10 +625,11 @@ void CommandList::Reset() {
 
 	ReleaseTrackedObjects();
 
-	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i) {
+	for (int i = 0; i < STAGER_COUNT; ++i)
 		mGPUDescriptorSagers[i]->Reset();
+
+	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i)
 		mDescriptorHeaps[i] = nullptr;
-	}
 
 	mRootSignature = nullptr;
 	mPipelineState = nullptr;

@@ -31,23 +31,33 @@ public:
 
 	static constexpr const uint32_t BACK_BUFFER_COUNT = 3u;
 
-	bool IsFullscreen() const noexcept {
-		return mFullscreen;
-	}
-
-	void ToggleFullscreen();
-
-	bool IsVSync() const noexcept {
-		return mVSync;
-	}
+	// bool IsFullscreen() const noexcept {
+	// 	return mFullscreen;
+	// }
+	// 
+	// void ToggleFullscreen();
+	// 
+	// bool IsVSync() const noexcept {
+	// 	return mVSync;
+	// }
 
 	void SetVSync(bool vSync) noexcept {
 		mVSync = vSync;
 	}
 
+	ID3D12Resource* GetCurrentBackBuffer() {
+		return mRenderTargets[mCurrentBBIndex].Get();
+	}
+
+	D3D12_CPU_DESCRIPTOR_HANDLE GetCurrentRTV() {
+		return mRenderTargetDescRange.GetHandle(mCurrentBBIndex);
+	}
+
 	uint64_t Present();
 
 	void Resize(uint32_t width, uint32_t hegight);
+
+	~SwapChain();
 
 protected:
 
@@ -58,8 +68,6 @@ protected:
 		HWND hWnd,
 		bool vSync
 	);
-
-	~SwapChain() = default;
 
 	void UpdateRTV();
 
@@ -74,13 +82,13 @@ private:
 	uint32_t mCurrentBBIndex;
 	uint64_t mFenceValues[BACK_BUFFER_COUNT];
 
-	HWND         mHwnd;
+	//HWND         mHwnd;
 	uint32_t     mClientW;
 	uint32_t     mClientH;
 
 	bool mVSync;
 	bool mTearing;
-	bool mFullscreen;
+	//bool mFullscreen;
 	
-	RECT mWindowRect;
+	//RECT mWindowRect;
 };

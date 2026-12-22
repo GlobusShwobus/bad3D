@@ -7,7 +7,7 @@
 #include "App/Engine/Device.h"
 #include "App/Engine/CommandQueue.h"
 #include "App/Engine/Engine.h"
-#include "D3D12/CommandList.h"
+#include "App/Engine/CommandList.h"
 
 SwapChain::SwapChain(
 	Engine& engine,
@@ -17,15 +17,15 @@ SwapChain::SwapChain(
 	: mEngine(engine)
 	, mCurrentBBIndex(UNINITALIZED_UINT32)
 	, mFenceValues{ UNINITALIZED_UINT64 }
-	, mHwnd(hWnd)
+	//, mHwnd(hWnd)
 	, mClientW(UNINITALIZED_UINT32)
 	, mClientH(UNINITALIZED_UINT32)
 	, mVSync(vSync)
 	, mTearing(false)
-	, mFullscreen(false)
-	, mWindowRect{}
+	//, mFullscreen(false)
+	//, mWindowRect{}
 {
-	if (!mHwnd)
+	if (!hWnd)
 		throw std::runtime_error{"nullptr"};
 
 	UINT DXGI_factory_flags = 0;
@@ -44,7 +44,7 @@ SwapChain::SwapChain(
 	}
 
 	RECT window_rect;
-	::GetClientRect(mHwnd, &window_rect);
+	::GetClientRect(hWnd, &window_rect);
 
 	mClientW = window_rect.right - window_rect.left;
 	mClientH = window_rect.bottom - window_rect.top;
@@ -70,7 +70,7 @@ SwapChain::SwapChain(
 	ThrowIfFailed(
 		factory->CreateSwapChainForHwnd(
 			id3d12queue,
-			mHwnd,
+			hWnd,
 			&swap_chain_desc,
 			nullptr,
 			nullptr,
@@ -84,7 +84,7 @@ SwapChain::SwapChain(
 
 	// no alt enter
 	ThrowIfFailed(
-		factory->MakeWindowAssociation(mHwnd, DXGI_MWA_NO_ALT_ENTER)
+		factory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER)
 	);
 
 	mCurrentBBIndex = mDXGISwapChain->GetCurrentBackBufferIndex();
@@ -92,29 +92,31 @@ SwapChain::SwapChain(
 	for (uint32_t i = 0; i < BACK_BUFFER_COUNT; ++i)
 		mFenceValues[i] = 0;
 
+	// request range
+	mRenderTargetDescRange = mEngine.RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, BACK_BUFFER_COUNT);
+
 	// set descriptor handles, cache back buffers and descriptors locally for quick access
 	UpdateRTV();
 }
 
+SwapChain::~SwapChain()
+{
+	mEngine.Flush();
+}
 
 uint64_t SwapChain::Present()
 {
-	auto& command_queue = mEngine.GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
+	auto& queue = mEngine.GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
 
-	auto command_list = command_queue.GetCommandList();
+	auto list = queue.GetCommandList();
+	
+	queue.SubmitCommandList(std::move(list));
 
-	command_list->transition(
-		mRenderTargets[mCurrentBBIndex].Get(),
-		D3D12_RESOURCE_STATE_PRESENT
-	);
-
-	command_queue.SubmitCommandList(std::move(command_list));
-
-	mFenceValues[mCurrentBBIndex] = command_queue.Execute();
+	mFenceValues[mCurrentBBIndex] = queue.Execute(mEngine.GetCentralResourceStateTracker());
 
 	// determine sync interval and flags
 	UINT syncInterval = mVSync ? 1 : 0;
-	UINT presentFlags = mTearing && !mFullscreen && !mVSync ? DXGI_PRESENT_ALLOW_TEARING : 0;
+	UINT presentFlags = (mTearing && !mVSync) ? DXGI_PRESENT_ALLOW_TEARING : 0;
 
 	// present the current buffer. swap chain will internally change the current writable buffer index
 	ThrowIfFailed(
@@ -133,7 +135,7 @@ void SwapChain::Resize(uint32_t w, uint32_t h)
 	if (mClientW != w || mClientH != h) {
 
 		// before resizing and updating the back buffers and back buffer info, flush the queue for any residual references to the data
-		mEngine.flush();
+		mEngine.Flush();
 	
 		mClientW = 1 > w ? 1 : w;
 		mClientH = 1 > h ? 1 : h;
@@ -141,6 +143,7 @@ void SwapChain::Resize(uint32_t w, uint32_t h)
 		// swap chain will throw if the refcount for back buffers > 1, since the originals are in the swap chain and renderwindow just stores references to them
 		for (uint32_t i = 0; i < BACK_BUFFER_COUNT; i++)
 		{
+			mEngine.RemoveCentralResourceStateTracker(mRenderTargets[i].Get());
 			mRenderTargets[i].Reset();
 			mFenceValues[i] = mFenceValues[mCurrentBBIndex];
 		}
@@ -169,55 +172,54 @@ void SwapChain::Resize(uint32_t w, uint32_t h)
 	}
 }
 
-void SwapChain::ToggleFullscreen()
-{
-	if (!mFullscreen)
-	{
-		// cache windowed size
-		::GetWindowRect(mHwnd, &mWindowRect);
-
-		// change the window style attribute of the window to none, removing all decoration
-		::SetWindowLongPtrW(mHwnd, GWL_STYLE, 0ull);
-
-		// query the name of the nearest display monitor and set fullscreen to the dominant one (if multi monitor)
-		HMONITOR hMonitor = ::MonitorFromWindow(mHwnd, MONITOR_DEFAULTTONEAREST);
-		MONITORINFOEX monitorinfo = {};
-		monitorinfo.cbSize = sizeof(MONITORINFOEX);
-		::GetMonitorInfo(hMonitor, &monitorinfo);
-
-		// set the position of the window and make the window top-most
-		RECT& monitor_rect = monitorinfo.rcMonitor;
-
-		int x, y, w, h;
-		x = static_cast<int>(monitor_rect.left);
-		y = static_cast<int>(monitor_rect.top);
-		w = static_cast<int>(monitor_rect.right - monitor_rect.left);
-		h = static_cast<int>(monitor_rect.bottom - monitor_rect.top);
-		::SetWindowPos(mHwnd, HWND_TOP, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-
-		mFullscreen = true;
-	}
-	else
-	{
-		// turn back on all the decor
-		::SetWindowLongPtrW(mHwnd, GWL_STYLE, WS_OVERLAPPEDWINDOW);
-
-		// set the pos of the window to old pos
-		int x, y, w, h;
-		x = static_cast<int>(mWindowRect.left);
-		y = static_cast<int>(mWindowRect.top);
-		w = static_cast<int>(mWindowRect.right - mWindowRect.left);
-		h = static_cast<int>(mWindowRect.bottom - mWindowRect.top);
-		::SetWindowPos(mHwnd, HWND_NOTOPMOST, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-
-		// set bool windowed
-		mFullscreen = false;
-	}
-}
+//void SwapChain::ToggleFullscreen()
+//{
+//	if (!mFullscreen)
+//	{
+//		// cache windowed size
+//		::GetWindowRect(mHwnd, &mWindowRect);
+//
+//		// change the window style attribute of the window to none, removing all decoration
+//		::SetWindowLongPtrW(mHwnd, GWL_STYLE, 0ull);
+//
+//		// query the name of the nearest display monitor and set fullscreen to the dominant one (if multi monitor)
+//		HMONITOR hMonitor = ::MonitorFromWindow(mHwnd, MONITOR_DEFAULTTONEAREST);
+//		MONITORINFOEX monitorinfo = {};
+//		monitorinfo.cbSize = sizeof(MONITORINFOEX);
+//		::GetMonitorInfo(hMonitor, &monitorinfo);
+//
+//		// set the position of the window and make the window top-most
+//		RECT& monitor_rect = monitorinfo.rcMonitor;
+//
+//		int x, y, w, h;
+//		x = static_cast<int>(monitor_rect.left);
+//		y = static_cast<int>(monitor_rect.top);
+//		w = static_cast<int>(monitor_rect.right - monitor_rect.left);
+//		h = static_cast<int>(monitor_rect.bottom - monitor_rect.top);
+//		::SetWindowPos(mHwnd, HWND_TOP, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+//
+//		mFullscreen = true;
+//	}
+//	else
+//	{
+//		// turn back on all the decor
+//		::SetWindowLongPtrW(mHwnd, GWL_STYLE, WS_OVERLAPPEDWINDOW);
+//
+//		// set the pos of the window to old pos
+//		int x, y, w, h;
+//		x = static_cast<int>(mWindowRect.left);
+//		y = static_cast<int>(mWindowRect.top);
+//		w = static_cast<int>(mWindowRect.right - mWindowRect.left);
+//		h = static_cast<int>(mWindowRect.bottom - mWindowRect.top);
+//		::SetWindowPos(mHwnd, HWND_NOTOPMOST, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+//
+//		// set bool windowed
+//		mFullscreen = false;
+//	}
+//}
 
 void SwapChain::UpdateRTV()
 {
-	mRenderTargetDescRange = mEngine.RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, BACK_BUFFER_COUNT);
 	auto* id3d12device = mEngine.GetDevice().GetID3D12Device();
 
 	for (uint32_t i = 0; i < BACK_BUFFER_COUNT; ++i)

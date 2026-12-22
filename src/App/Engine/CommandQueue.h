@@ -12,6 +12,7 @@
 #include "App/Engine/Device.h"
 
 class CommandList;
+class CentralResourceStateTracker;
 
 class CommandQueue {
 public:
@@ -20,7 +21,7 @@ public:
 
 	std::unique_ptr<CommandList> GetCommandList();
 
-	uint64_t Execute();
+	uint64_t Execute(CentralResourceStateTracker& global_tracker);
 
 	// stalls the thread until completion
 	// free threaded
@@ -77,4 +78,5 @@ private:
 
 	std::mutex mSubmitListLock;
 	std::mutex mFlightListLock;
+	std::mutex mExecuteLock;
 };

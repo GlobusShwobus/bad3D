@@ -6,6 +6,7 @@
 #include "App/Common/ThrowIfFailed.h"
 #include "Tools/UniqueHandle.h"
 #include "App/Engine/CommandList.h"
+#include "App/Resource/CentralResourceStateTracker.h"
 
 CommandQueue::CommandQueue(
 	Device& device,
@@ -31,21 +32,18 @@ CommandQueue::~CommandQueue()
 {
 	// idk flush or no flush. if queue is rip bozo then it's rip bozo
 	// 
-	// try {
-	// 	flush();
-	// }
-	// catch (...) {
-	// 	//...
-	// }
+	 try {
+	 	Flush();
+	 }
+	 catch (...) {
+	 	//...
+	 }
 }
 
 void CommandQueue::SubmitCommandList(std::unique_ptr<CommandList> list) {
 	if (!list)
 		throw std::invalid_argument("nullptr");
 
-	ThrowIfFailed(
-		list->command_list->Close() DO NOT CLOSE THE LIST HERE!!! CLOSE IN EXECCUTE
-	);
 	std::lock_guard lock(mSubmitListLock);
 	mSubmissions.push_back(std::move(list));
 }
@@ -63,7 +61,6 @@ std::unique_ptr<CommandList> CommandQueue::GetCommandList()
 				mInFlightLists.pop();
 			}
 			else {
-
 				list = std::move(lists.back());
 				lists.pop_back();
 
@@ -71,44 +68,65 @@ std::unique_ptr<CommandList> CommandQueue::GetCommandList()
 					mInFlightLists.pop();
 				}
 			}
+
+			list->Reset();
 		}
 	}
 
 	if (!list)
-		list = std::make_unique<CommandList>(mDevice, mType);
-
-	list->Reset();
+		list = std::unique_ptr<CommandList>(new CommandList(mDevice, mType));
 
 	return list;
 }
 
-uint64_t CommandQueue::Execute()
+uint64_t CommandQueue::Execute(CentralResourceStateTracker& global_tracker)
 {
-	// lock submit and flight lists as they will be drained and pushed into
-	std::scoped_lock lock(mSubmitListLock, mFlightListLock);
+	// lock the execute method
+	std::lock_guard execute_guard(mExecuteLock);
 
-	// extract raw array of command lists for execution
-	std::vector<ID3D12CommandList*> finalized_list;
-
-	if (!mSubmissions.empty()) {
-		finalized_list.reserve(mSubmissions.size());
-
-		// in the future resource state resolution is also done somewhere hereish
-
-		for (const auto& wiskey_cola_i_tequila : mSubmissions)
-			finalized_list.push_back(wiskey_cola_i_tequila->command_list.Get());
+	// lock the submit queue temporarily and swap the contents of it to function local
+	std::vector<std::unique_ptr<CommandList>> submitted;
+	{
+		std::lock_guard swap_guard(mSubmitListLock);
+		submitted.swap(mSubmissions);
 	}
 
-	// execute
-	mID3D12CommandQueue->ExecuteCommandLists(finalized_list.size(), finalized_list.data());
+	// if no work just return last signal val
+	if (submitted.empty())
+		return mFenceCounter;
 
-	// signal and push the submissions into flight and clear submissions (clean up after a move)
-	const uint64_t sig = Signal();
+	// collec submitted data into locals - one gets pushed to flight list, other is used to execute
+	std::vector<std::unique_ptr<CommandList>> in_flight;
+	in_flight.reserve(submitted.size() * 2);
+	std::vector<ID3D12CommandList*> batch;
+	batch.reserve(submitted.size() * 2);
 
-	mInFlightLists.push(CommandListInFlight{ sig, std::move(mSubmissions) });
-	mSubmissions.clear();
+	uint64_t signal = 0;
+	{
+		std::lock_guard tracker_guard(global_tracker);
 
-	return sig;
+		for (auto& list : submitted) {
+			auto pending = GetCommandList(); // locks in flight list
+			// the real worker command list tracked resource states not knowing before states
+			// to resolve it another a pending list is required
+			// the data is resolved into the pending list, both are closed then the pending list gets pushed FIRST
+			list->CloseAndResolve(pending->GetID3D12GraphicsCommandList(), global_tracker);
+			pending->Close();
+
+			batch.push_back(pending->GetID3D12GraphicsCommandList());
+			batch.push_back(list->GetID3D12GraphicsCommandList());
+			in_flight.push_back(std::move(pending));
+			in_flight.push_back(std::move(list));
+		}
+
+		mID3D12CommandQueue->ExecuteCommandLists(static_cast<UINT>(batch.size()), batch.data());
+		signal = Signal();
+	}
+
+	std::lock_guard flight_guard(mFlightListLock);
+	mInFlightLists.push({signal, std::move(in_flight)});
+
+	return signal;
 }
 
 bool CommandQueue::WaitUntilCompletion(uint64_t until, DWORD milliseconds)
@@ -139,14 +157,20 @@ uint64_t CommandQueue::Signal()
 	return value;
 }
 
-void CommandQueue::Flush()
-{
+void CommandQueue::Flush() {
 	uint64_t value;
 	{
-		std::scoped_lock lock(mSubmitListLock, mFlightListLock);
+		std::lock_guard lock(mExecuteLock);
 		value = Signal();
 	}
 	WaitUntilCompletion(value, INFINITE);
+
+	std::lock_guard guard(mFlightListLock);
+	for (auto& entry : mInFlightLists) {
+		if (entry.signal > value) continue; // submitted after this flush
+		for (auto& list : entry.lists)
+			list->ReleaseTrackedObjects();
+	}
 }
 
 

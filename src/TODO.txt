@@ -19,6 +19,9 @@
 
 4.1 RenderWindow update_back_buffer shit should work with resoruce state tracker, so add the fucking tracker to engine
 
+5.1 ResizeBuffers (SwapChain Resize) fails if anything still holds a back buffer. A CopyResource into one puts a reference in mTrackedObjects (CommandList), 
+	which survives the Flush (CommandQueue) until that list is reused. So release tracked objects once their fence has completed.
+
 *. Device init returns bool, but it can only return true, on any error it throws. To fix it meaningfully i need my error codes type.
 *. Some parts of the code require query interface to get a newer version of something from older (for instance factory and swap chain). It's a bit weird
    so the goal should be to build from the ground up using the most up to date or reasonably so versions (if the intent is using newer shader modals then its reasonable anyway).

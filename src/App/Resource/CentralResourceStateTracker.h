@@ -8,41 +8,13 @@
 
 #include "App/Resource/ResourceState.h"
 
-class CentralResourceStateTracker;
-
-class LockedCentralResourceStateMap
-{
-public:
-
-	auto Find(ID3D12Resource* p)const {
-		return mCentralStateMap.find(p);
-	}
-
-	auto End() const noexcept {
-		return mCentralStateMap.end();
-	}
-
-	std::unordered_map<ID3D12Resource*, ResourceState>& mCentralStateMap;
-
-private:
-
-	friend class CentralResourceStateTracker;
-
-	LockedCentralResourceStateMap(std::unordered_map<ID3D12Resource*, ResourceState>& map, std::mutex& lock)
-		:mCentralStateMap(map), mLock(lock)
-	{
-	}
-
-	std::unique_lock<std::mutex> mLock;
-};
-
 class CentralResourceStateTracker
 {
 public:
 
-	// currently thus but in the future owned by some sort of resource creator - don't copy move or anything
 	CentralResourceStateTracker() = default;
 
+	// thread safe - locks
 	void AddTracker(ID3D12Resource* resource, D3D12_RESOURCE_STATES initial_state)
 	{
 		if (resource) {
@@ -51,15 +23,34 @@ public:
 		}
 	}
 
-	// not command queue safe, should flush before use. bad as is atm
+	// thread safe - locks
 	void RemoveTracker(ID3D12Resource* resource) {
 		std::lock_guard lock(mLock);
 		mStates.erase(resource);
 	}
 
-	LockedCentralResourceStateMap ViewLocked() {
-		return LockedCentralResourceStateMap{ mStates , mLock };
+	// not thread safe
+	auto Find(ID3D12Resource* p) {
+		return mStates.find(p);
 	}
+
+	auto Find(ID3D12Resource* p) const {
+		return mStates.find(p);
+	}
+
+	// not thread safe
+	auto End() const noexcept {
+		return mStates.end();
+	}
+
+	void lock() {
+		mLock.lock();
+	}
+
+	void unLock() {
+		mLock.unlock();
+	}
+
 
 private:
 	std::unordered_map<ID3D12Resource*, ResourceState> mStates;

@@ -45,15 +45,19 @@ public:
 		mCRST.AddTracker(resource, initial_state);
 	}
 
-	LockedCentralResourceStateMap ViewCentralResourceStateTracker() {
-		return mCRST.ViewLocked();
+	void RemoveCentralResourceStateTracker(ID3D12Resource* resource) {
+		mCRST.RemoveTracker(resource);
+	}
+
+	CentralResourceStateTracker& GetCentralResourceStateTracker() {
+		return mCRST;
 	}
 
 	CPUDescriptorRange RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors);
 
 	void ReleaseCPUVisibleDescriptors();
 
-	void flush() {
+	void Flush() {
 		mCQDirect.Flush();
 		mCQCompute.Flush();
 		mCQCopy.Flush();

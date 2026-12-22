@@ -32,7 +32,7 @@ Engine::Engine(bool WARP_adapter)
 
 Engine::~Engine()
 {
-	flush();
+	Flush();
 }
 
 CPUDescriptorRange Engine::RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors) {
