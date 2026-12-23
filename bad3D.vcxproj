@@ -183,7 +183,7 @@ dxgi.lib
     <ClCompile Include="src\Graphics\Engine\CommandQueue.cpp" />
     <ClCompile Include="src\Graphics\Resource\DynamicUploadBuffer.cpp" />
     <ClCompile Include="src\Graphics\Pipeline\RootSignature.cpp" />
-    <ClCompile Include="src\Demo\DemoCube2.cpp" />
+    <ClCompile Include="src\Demo\temp\DemoCube2.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Demo\Events.h" />
@@ -207,10 +207,10 @@ dxgi.lib
     <ClInclude Include="src\Tools\Align.h" />
     <ClInclude Include="src\Tools\UniqueHandle.h" />
     <ClInclude Include="src\Graphics\Engine\CommandQueue.h" />
-    <ClInclude Include="src\Demo\DemoCube2.h" />
+    <ClInclude Include="src\Demo\temp\DemoCube2.h" />
     <ClInclude Include="src\Demo\IScene.h" />
     <ClInclude Include="src\Graphics\Resource\IndexView.h" />
-    <ClInclude Include="src\Demo\Mesh.h" />
+    <ClInclude Include="src\Demo\temp\Mesh.h" />
     <ClInclude Include="src\Tools\Random.h" />
     <ClInclude Include="src\Tools\ViewPtr.h" />
     <ClInclude Include="src\Tools\SystemClock.h" />

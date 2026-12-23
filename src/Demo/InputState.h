@@ -50,7 +50,7 @@ private:
 
 class MouseState {
 public:
-    static constexpr int kWheelDelta = 120; // same value as WHEEL_DELTA, no Windows header
+    static constexpr int kWheelDelta = 120;
 
     void Set(const MouseMoveEvent& e) noexcept {
         mX = e.x;
@@ -86,8 +86,10 @@ public:
 
     void BeginFrame() noexcept {
         mDX = mDY = 0;
-        mWheelUnits = 0; mWheelNotches = 0.0f;
-        mPressed.reset(); mReleased.reset();
+        mWheelUnits = 0; 
+        mWheelNotches = 0.0f;
+        mPressed.reset();
+        mReleased.reset();
     }
 
     void ReleaseAll() noexcept { mDown.reset(); }
