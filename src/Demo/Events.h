@@ -2,18 +2,19 @@
 
 #include <cstdint>
 
-enum class EventType {
+enum EventType {
 	KEYBOARD,
 	MOUSE_BUTTON,
 	MOUSE_MOTION,
-	MOUSE_WHEEL
+	MOUSE_WHEEL,
+	WINDOW_DESTROY // no payload
 };
 
-enum class MouseButtonType {
-	MB_LEFT,
-	MB_RIGHT,
-	MB_MIDDLE,
-	MB_RESERVED
+enum MouseButtonType {
+	MOUSE_BUTTON_LEFT,
+	MOUSE_BUTTON_RIGHT,
+	MOUSE_BUTTON_MIDDLE,
+	MOUSE_BUTTON_RESERVED
 };
 
 enum class Key : uint8_t
@@ -71,7 +72,7 @@ enum class Key : uint8_t
 };
 
 struct KeyEvent {
-	int key;
+	Key key;
 	bool down;
 };
 

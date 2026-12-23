@@ -47,6 +47,10 @@ public:
 		return mRenderTargetDescRange.GetHandle(mCurrentBBIndex);
 	}
 
+	HWND GetHWND() const noexcept {
+		return mHwnd;
+	}
+
 	uint64_t Present();
 
 	void Resize(uint32_t width, uint32_t hegight);
@@ -68,6 +72,7 @@ protected:
 private:
 
 	GraphicsEngine& mEngine;
+	HWND mHwnd;
 
 	Microsoft::WRL::ComPtr<IDXGISwapChain4> mDXGISwapChain;
 	Microsoft::WRL::ComPtr<ID3D12Resource>  mRenderTargets[BACK_BUFFER_COUNT];

@@ -15,6 +15,7 @@ SwapChain::SwapChain(
 	bool vSync
 )
 	: mEngine(engine)
+	, mHwnd(hWnd)
 	, mCurrentBBIndex(UNINITALIZED_UINT32)
 	, mFenceValues{ UNINITALIZED_UINT64 }
 	, mClientW(UNINITALIZED_UINT32)

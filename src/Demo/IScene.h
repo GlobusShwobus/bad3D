@@ -21,6 +21,5 @@ public:
 
 	virtual void OnResize(uint32_t width, uint32_t height) {};
 
-	virtual void OnKeyEvent(unsigned char key, bool down) {};
 	virtual void OnEvent(const Event& event) {};
 };
