@@ -5,8 +5,8 @@
 
 #include "Graphics/Resource/GPUResource.h"
 #include "Graphics/Resource/GPUResourceAlloc.h"
-#include "Graphics/Common/ThrowIfFailed.h"
-#include "Tools/Align.h"
+#include "Common/ThrowIfFailed.h"
+#include "Common/Align.h"
 
 class GPUResourcePage
 {

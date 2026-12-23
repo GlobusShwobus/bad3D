@@ -14,9 +14,9 @@
 
 #include "Graphics/Resource/CentralResourceStateTracker.h"
 
-#include "Graphics/Common/ThrowIfFailed.h"
-#include "Graphics/ViewPtr.h"
-#include "Graphics/Common/Defs.h"
+#include "Common/ThrowIfFailed.h"
+#include "Common/ViewPtr.h"
+#include "Common/Defs.h"
 
 
 class ResourceStateTracker

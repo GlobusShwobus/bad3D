@@ -3,8 +3,8 @@
 #include <assert.h>
 #include <stdexcept>
 
-#include "Graphics/Common/ThrowIfFailed.h"
-#include "Graphics/Common/Defs.h"
+#include "Common/ThrowIfFailed.h"
+#include "Common/Defs.h"
 
 static uint32_t ParamDWORDCost(const D3D12_ROOT_PARAMETER1& param)
 {

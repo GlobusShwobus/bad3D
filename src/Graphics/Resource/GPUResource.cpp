@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "Graphics/Common/Defs.h"
+#include "Common/Defs.h"
 
 GPUResource::GPUResource(
     Microsoft::WRL::ComPtr<ID3D12Resource> resource

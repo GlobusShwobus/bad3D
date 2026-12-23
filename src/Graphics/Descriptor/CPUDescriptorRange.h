@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <d3d12.h>
 
-#include "Tools/ViewPtr.h"
-#include "Graphics/Common/Defs.h"
+#include "Common/ViewPtr.h"
+#include "Common/Defs.h"
 
 class CPUDescriptorAllocator;
 

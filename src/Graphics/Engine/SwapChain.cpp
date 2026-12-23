@@ -2,28 +2,25 @@
 
 #include <stdexcept>
 
-#include "Graphics/Common/Defs.h"
-#include "Graphics/Common/ThrowIfFailed.h"
+#include "Common/Defs.h"
+#include "Common/ThrowIfFailed.h"
 #include "Graphics/Engine/Device.h"
 #include "Graphics/Engine/CommandQueue.h"
-#include "Graphics/Engine/Engine.h"
+#include "Graphics/Engine/GraphicsEngine.h"
 #include "Graphics/Engine/CommandList.h"
 
 SwapChain::SwapChain(
-	Engine& engine,
+	GraphicsEngine& engine,
 	HWND hWnd,
 	bool vSync
 )
 	: mEngine(engine)
 	, mCurrentBBIndex(UNINITALIZED_UINT32)
 	, mFenceValues{ UNINITALIZED_UINT64 }
-	//, mHwnd(hWnd)
 	, mClientW(UNINITALIZED_UINT32)
 	, mClientH(UNINITALIZED_UINT32)
 	, mVSync(vSync)
 	, mTearing(false)
-	//, mFullscreen(false)
-	//, mWindowRect{}
 {
 	if (!hWnd)
 		throw std::runtime_error{"nullptr"};
@@ -171,52 +168,6 @@ void SwapChain::Resize(uint32_t w, uint32_t h)
 		UpdateRTV();
 	}
 }
-
-//void SwapChain::ToggleFullscreen()
-//{
-//	if (!mFullscreen)
-//	{
-//		// cache windowed size
-//		::GetWindowRect(mHwnd, &mWindowRect);
-//
-//		// change the window style attribute of the window to none, removing all decoration
-//		::SetWindowLongPtrW(mHwnd, GWL_STYLE, 0ull);
-//
-//		// query the name of the nearest display monitor and set fullscreen to the dominant one (if multi monitor)
-//		HMONITOR hMonitor = ::MonitorFromWindow(mHwnd, MONITOR_DEFAULTTONEAREST);
-//		MONITORINFOEX monitorinfo = {};
-//		monitorinfo.cbSize = sizeof(MONITORINFOEX);
-//		::GetMonitorInfo(hMonitor, &monitorinfo);
-//
-//		// set the position of the window and make the window top-most
-//		RECT& monitor_rect = monitorinfo.rcMonitor;
-//
-//		int x, y, w, h;
-//		x = static_cast<int>(monitor_rect.left);
-//		y = static_cast<int>(monitor_rect.top);
-//		w = static_cast<int>(monitor_rect.right - monitor_rect.left);
-//		h = static_cast<int>(monitor_rect.bottom - monitor_rect.top);
-//		::SetWindowPos(mHwnd, HWND_TOP, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-//
-//		mFullscreen = true;
-//	}
-//	else
-//	{
-//		// turn back on all the decor
-//		::SetWindowLongPtrW(mHwnd, GWL_STYLE, WS_OVERLAPPEDWINDOW);
-//
-//		// set the pos of the window to old pos
-//		int x, y, w, h;
-//		x = static_cast<int>(mWindowRect.left);
-//		y = static_cast<int>(mWindowRect.top);
-//		w = static_cast<int>(mWindowRect.right - mWindowRect.left);
-//		h = static_cast<int>(mWindowRect.bottom - mWindowRect.top);
-//		::SetWindowPos(mHwnd, HWND_NOTOPMOST, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-//
-//		// set bool windowed
-//		mFullscreen = false;
-//	}
-//}
 
 void SwapChain::UpdateRTV()
 {

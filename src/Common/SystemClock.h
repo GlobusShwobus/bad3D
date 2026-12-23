@@ -56,6 +56,11 @@ public:
 		return std::chrono::duration<double>(std::chrono::steady_clock::now() - mAge).count();
     }
 
+	void Reset() noexcept {
+		mDelta.Reset();
+		mAge = std::chrono::steady_clock::now();
+	}
+
 private:
     std::chrono::steady_clock::time_point mAge;
 	DeltaClock mDelta;

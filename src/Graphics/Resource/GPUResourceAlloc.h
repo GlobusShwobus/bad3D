@@ -4,7 +4,7 @@
 #include <d3d12.h>
 
 #include "Graphics/Resource/GPUResource.h"
-#include "Tools/ViewPtr.h"
+#include "Common/ViewPtr.h"
 
 class GPUResourceAlloc
 {

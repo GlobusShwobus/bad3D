@@ -46,7 +46,7 @@ public:
 
 protected:
 
-	friend class Engine;
+	friend class GraphicsEngine;
 
 	CommandQueue(
 		Device& device,

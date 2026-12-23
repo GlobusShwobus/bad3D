@@ -8,7 +8,7 @@
 #include <d3dcompiler.h>
 #include <wrl/client.h>
 
-#include "Graphics/Common/Defs.h"
+#include "Common/Defs.h"
 
 struct SerializedRootSignatureProduct
 {

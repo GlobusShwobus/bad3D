@@ -3,8 +3,8 @@
 #include <utility>
 #include <stdexcept>
 
-#include "Graphics/Common/ThrowIfFailed.h"
-#include "Tools/UniqueHandle.h"
+#include "Common/ThrowIfFailed.h"
+#include "Common/UniqueHandle.h"
 #include "Graphics/Engine/CommandList.h"
 #include "Graphics/Resource/CentralResourceStateTracker.h"
 

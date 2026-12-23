@@ -23,7 +23,7 @@ void RenderWindow::begin()
 }
 */
 
-class Engine;
+class GraphicsEngine;
 
 class SwapChain final
 {
@@ -31,15 +31,9 @@ public:
 
 	static constexpr const uint32_t BACK_BUFFER_COUNT = 3u;
 
-	// bool IsFullscreen() const noexcept {
-	// 	return mFullscreen;
-	// }
-	// 
-	// void ToggleFullscreen();
-	// 
-	// bool IsVSync() const noexcept {
-	// 	return mVSync;
-	// }
+	bool IsVSync() const noexcept {
+		return mVSync;
+	}
 
 	void SetVSync(bool vSync) noexcept {
 		mVSync = vSync;
@@ -61,10 +55,10 @@ public:
 
 protected:
 
-	friend class Engine;
+	friend class GraphicsEngine;
 
 	SwapChain(
-		Engine& engine,
+		GraphicsEngine& engine,
 		HWND hWnd,
 		bool vSync
 	);
@@ -73,7 +67,7 @@ protected:
 
 private:
 
-	Engine& mEngine;
+	GraphicsEngine& mEngine;
 
 	Microsoft::WRL::ComPtr<IDXGISwapChain4> mDXGISwapChain;
 	Microsoft::WRL::ComPtr<ID3D12Resource>  mRenderTargets[BACK_BUFFER_COUNT];
@@ -82,13 +76,9 @@ private:
 	uint32_t mCurrentBBIndex;
 	uint64_t mFenceValues[BACK_BUFFER_COUNT];
 
-	//HWND         mHwnd;
 	uint32_t     mClientW;
 	uint32_t     mClientH;
 
 	bool mVSync;
 	bool mTearing;
-	//bool mFullscreen;
-	
-	//RECT mWindowRect;
 };

@@ -175,8 +175,8 @@ dxgi.lib
     <ClCompile Include="src\Graphics\Descriptor\CPUDescriptorRange.cpp" />
     <ClCompile Include="src\Graphics\Engine\CommandList.cpp" />
     <ClCompile Include="src\Graphics\Engine\Device.cpp" />
-    <ClCompile Include="src\Graphics\Engine\Engine.cpp" />
-    <ClCompile Include="src\Graphics\Common\ThrowIfFailed.cpp" />
+    <ClCompile Include="src\Graphics\Engine\GraphicsEngine.cpp" />
+    <ClCompile Include="src\Common\ThrowIfFailed.cpp" />
     <ClCompile Include="src\Graphics\Engine\SwapChain.cpp" />
     <ClCompile Include="src\Graphics\Resource\GPUResource.cpp" />
     <ClCompile Include="src\badMain.cpp" />
@@ -186,14 +186,17 @@ dxgi.lib
     <ClCompile Include="src\Demo\temp\DemoCube2.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Demo\Application.h" />
     <ClInclude Include="src\Demo\Events.h" />
+    <ClInclude Include="src\Demo\IWin32Window.h" />
+    <ClInclude Include="src\Demo\temp\Demo.h" />
     <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorAllocator.h" />
     <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorRange.h" />
-    <ClInclude Include="src\Graphics\Common\Defs.h" />
+    <ClInclude Include="src\Common\Defs.h" />
     <ClInclude Include="src\Graphics\Engine\CommandList.h" />
     <ClInclude Include="src\Graphics\Engine\Device.h" />
-    <ClInclude Include="src\Graphics\Engine\Engine.h" />
-    <ClInclude Include="src\Graphics\Common\ThrowIfFailed.h" />
+    <ClInclude Include="src\Graphics\Engine\GraphicsEngine.h" />
+    <ClInclude Include="src\Common\ThrowIfFailed.h" />
     <ClInclude Include="src\Graphics\Pipeline\PipelineStateSubobject.h" />
     <ClInclude Include="src\Demo\InputState.h" />
     <ClInclude Include="src\Graphics\Resource\CentralResourceStateTracker.h" />
@@ -204,16 +207,16 @@ dxgi.lib
     <ClInclude Include="src\Graphics\Resource\DynamicUploadBuffer.h" />
     <ClInclude Include="src\Graphics\Pipeline\RootSignature.h" />
     <ClInclude Include="src\Graphics\Resource\VertexView.h" />
-    <ClInclude Include="src\Tools\Align.h" />
-    <ClInclude Include="src\Tools\UniqueHandle.h" />
+    <ClInclude Include="src\Common\Align.h" />
+    <ClInclude Include="src\Common\UniqueHandle.h" />
     <ClInclude Include="src\Graphics\Engine\CommandQueue.h" />
     <ClInclude Include="src\Demo\temp\DemoCube2.h" />
     <ClInclude Include="src\Demo\IScene.h" />
     <ClInclude Include="src\Graphics\Resource\IndexView.h" />
     <ClInclude Include="src\Demo\temp\Mesh.h" />
-    <ClInclude Include="src\Tools\Random.h" />
-    <ClInclude Include="src\Tools\ViewPtr.h" />
-    <ClInclude Include="src\Tools\SystemClock.h" />
+    <ClInclude Include="src\Common\Random.h" />
+    <ClInclude Include="src\Common\ViewPtr.h" />
+    <ClInclude Include="src\Common\SystemClock.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="hlsl\DemoCube2VS.hlsl">

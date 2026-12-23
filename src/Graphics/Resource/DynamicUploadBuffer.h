@@ -5,8 +5,8 @@
 
 #include <d3d12.h>
 
-#include "Graphics/Common/Defs.h"
-#include "Tools/ViewPtr.h"
+#include "Common/Defs.h"
+#include "Common/ViewPtr.h"
 #include "Graphics/Engine/Device.h"
 
 class GPUResourceAlloc;

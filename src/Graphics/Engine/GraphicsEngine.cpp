@@ -1,4 +1,4 @@
-#include "Graphics/Engine/Engine.h"
+#include "Graphics/Engine/GraphicsEngine.h"
 
 #include <map>
 
@@ -10,7 +10,7 @@
 // Only the engine can create windows but the engine can not own the windows due to
 // the static nature of the wnd proc. This forces handling the windows in the cpp file as statics.
 
-Engine::Engine(bool WARP_adapter)
+GraphicsEngine::GraphicsEngine(bool WARP_adapter)
 	:mDevice(WARP_adapter)
 	, mCQDirect(mDevice, D3D12_COMMAND_LIST_TYPE_DIRECT)
 	, mCQCompute(mDevice, D3D12_COMMAND_LIST_TYPE_COMPUTE)
@@ -30,22 +30,22 @@ Engine::Engine(bool WARP_adapter)
 	// ...
 }
 
-Engine::~Engine()
+GraphicsEngine::~GraphicsEngine()
 {
 	Flush();
 }
 
-CPUDescriptorRange Engine::RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors) {
+CPUDescriptorRange GraphicsEngine::RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors) {
 	return mCPUDescriptorAllocators[heap_type]->Allocate(mDevice, num_descriptors);
 }
 
-void Engine::ReleaseCPUVisibleDescriptors() {
+void GraphicsEngine::ReleaseCPUVisibleDescriptors() {
 	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i) {
 		mCPUDescriptorAllocators[i]->ReleaseStaleDescriptors();
 	}
 }
 
-std::unique_ptr<SwapChain> Engine::CreateSwapChain(HWND hWnd, bool vSync)
+std::unique_ptr<SwapChain> GraphicsEngine::CreateSwapChain(HWND hWnd, bool vSync) const
 {
 	if (!hWnd)
 		throw std::runtime_error{ "HWND handle nullptr" };
@@ -53,95 +53,6 @@ std::unique_ptr<SwapChain> Engine::CreateSwapChain(HWND hWnd, bool vSync)
 	return std::unique_ptr<SwapChain>(new SwapChain(*this, hWnd, vSync));
 }
 
-
-
-
-
-/*
-static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	RenderWindow* rwindow;
-	{
-		auto it = gWindowMap.find(hwnd);
-		if (it != gWindowMap.end())
-			rwindow = it->second.get();
-	}
-
-	if (rwindow) {
-		switch (uMsg)
-		{
-		case WM_PAINT:
-			rwindow->on_update();
-			rwindow->on_render();
-			break;
-		case WM_DESTROY:
-			remove_window(hwnd);
-			if (gWindowMap.empty())
-				PostQuitMessage(0);
-			break;
-
-		case WM_SIZE:
-			if (wParam != SIZE_MINIMIZED)
-				rwindow->on_resize(LOWORD(lParam), HIWORD(lParam));
-			break;
-
-		case WM_SYSKEYDOWN:
-		case WM_KEYDOWN:
-			rwindow->on_key_press(wParam);
-			break;
-
-		case WM_SYSKEYUP:
-		case WM_KEYUP:
-			rwindow->on_key_release(wParam);
-			break;
-
-		case WM_LBUTTONDOWN:
-			rwindow->on_mouse_press(MouseButtonType::Left, wParam);
-			break;
-		case WM_LBUTTONUP:
-			rwindow->on_mouse_release(MouseButtonType::Left, wParam);
-			break;
-		case WM_RBUTTONDOWN:
-			rwindow->on_mouse_press(MouseButtonType::Right, wParam);
-			break;
-		case WM_RBUTTONUP:
-			rwindow->on_mouse_release(MouseButtonType::Right, wParam);
-			break;
-		case WM_MBUTTONDOWN:
-			rwindow->on_mouse_press(MouseButtonType::Middle, wParam);
-			break;
-		case WM_MBUTTONUP:
-			rwindow->on_mouse_release(MouseButtonType::Middle, wParam);
-			break;
-
-			// Not supported yet
-			//case WM_XBUTTONDOWN:
-			//case WM_XBUTTONUP:
-
-		case WM_MOUSEWHEEL:
-			rwindow->on_mouse_wheel(GET_WHEEL_DELTA_WPARAM(wParam), WHEEL_DELTA);
-			break;
-
-		case WM_MOUSEMOVE:
-			rwindow->on_mouse_move(
-				((int)(short)LOWORD(lParam)),
-				((int)(short)HIWORD(lParam))
-			);
-			break;
-
-		default:
-			return DefWindowProcW(hwnd, uMsg, wParam, lParam);
-		}
-	}
-	else 
-	{
-		return DefWindowProcW(hwnd, uMsg, wParam, lParam);
-	}
-
-	// only return DefWindowProcW if no window was found, it it was found don't re-def
-	return 0;
-}
-*/
 
 /*
 

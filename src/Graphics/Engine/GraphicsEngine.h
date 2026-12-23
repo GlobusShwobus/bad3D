@@ -9,12 +9,12 @@
 class SwapChain;
 class CPUDescriptorRange;
 
-class Engine
+class GraphicsEngine
 {
 public:
 
-	Engine(bool WARP_adapter);
-	~Engine();
+	GraphicsEngine(bool WARP_adapter);
+	~GraphicsEngine();
 
 	Device& GetDevice() {
 		return mDevice;
@@ -63,7 +63,7 @@ public:
 		mCQCopy.Flush();
 	}
 
-	std::unique_ptr<SwapChain> CreateSwapChain(HWND hWnd, bool vSync);
+	std::unique_ptr<SwapChain> CreateSwapChain(HWND hWnd, bool vSync) const;
 
 private:
 
