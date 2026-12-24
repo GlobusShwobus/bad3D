@@ -6,24 +6,21 @@
 class KeyboardState {
 public:
 
-    void Set(const KeyEvent& e) noexcept {
-        const auto k = static_cast<size_t>(e.key);
+    void Set(Key key, bool down) noexcept {
+        const auto k = static_cast<size_t>(key);
         if (k >= kCount) return;
-        if (e.down) {
-            if (!mDown[k])
-                mPressed[k] = true;  
-            mDown[k] = true;
-        }
-        else {
-            if (mDown[k])
-                mReleased[k] = true;
-            mDown[k] = false;
-        }
+
+        if (down && !mDown[k])
+            mPressed[k] = true;
+        else if (!down && mDown[k])
+            mReleased[k] = true;
+
+        mDown[k] = down;
     }
 
     void BeginFrame() noexcept {
-        mPressed.reset(); 
-        mReleased.reset(); 
+        mReleased |= mDown;
+        mDown.reset();
     }
 
     // on focus loss
@@ -101,18 +98,18 @@ public:
     int   WheelUnits() const noexcept { return mWheelUnits; }
     float WheelNotches() const noexcept { return mWheelNotches; }
 
-    bool IsDown(MouseButtonType b) const noexcept { 
+    bool IsDown(MouseButton b) const noexcept { 
         return mDown[size_t(b)]; 
     }
-    bool WasPressed(MouseButtonType b) const noexcept {
+    bool WasPressed(MouseButton b) const noexcept {
         return mPressed[size_t(b)]; 
     }
-    bool WasReleased(MouseButtonType b) const noexcept {
+    bool WasReleased(MouseButton b) const noexcept {
         return mReleased[size_t(b)]; 
     }
 
 private:
-    static constexpr size_t kButtons = size_t(MouseButtonType::MB_RESERVED);
+    static constexpr size_t kButtons = size_t(MouseButton::MOUSE_BUTTON_RESERVED);
     int mX = 0, mY = 0, mDX = 0, mDY = 0, mWheelUnits = 0;
     float mWheelNotches = 0.0f;
     std::bitset<kButtons> mDown, mPressed, mReleased;

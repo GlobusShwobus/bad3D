@@ -47,13 +47,10 @@ public:
 		return mRenderTargetDescRange.GetHandle(mCurrentBBIndex);
 	}
 
-	HWND GetHWND() const noexcept {
-		return mHwnd;
-	}
-
 	uint64_t Present();
 
-	void Resize(uint32_t width, uint32_t hegight);
+	// returns true if resized, and if it did resize it flushes the command queue. Returns false if it did not resize
+	bool Resize(uint32_t width, uint32_t height);
 
 	~SwapChain();
 
@@ -72,7 +69,6 @@ protected:
 private:
 
 	GraphicsEngine& mEngine;
-	HWND mHwnd;
 
 	Microsoft::WRL::ComPtr<IDXGISwapChain4> mDXGISwapChain;
 	Microsoft::WRL::ComPtr<ID3D12Resource>  mRenderTargets[BACK_BUFFER_COUNT];

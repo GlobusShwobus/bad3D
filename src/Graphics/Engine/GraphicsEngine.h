@@ -63,7 +63,7 @@ public:
 		mCQCopy.Flush();
 	}
 
-	std::unique_ptr<SwapChain> CreateSwapChain(HWND hWnd, bool vSync) const;
+	std::unique_ptr<SwapChain> CreateSwapChain(HWND hWnd, bool vSync);
 
 private:
 

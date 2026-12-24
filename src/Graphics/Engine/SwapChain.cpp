@@ -15,7 +15,6 @@ SwapChain::SwapChain(
 	bool vSync
 )
 	: mEngine(engine)
-	, mHwnd(hWnd)
 	, mCurrentBBIndex(UNINITALIZED_UINT32)
 	, mFenceValues{ UNINITALIZED_UINT64 }
 	, mClientW(UNINITALIZED_UINT32)
@@ -128,7 +127,7 @@ uint64_t SwapChain::Present()
 	return mFenceValues[mCurrentBBIndex];
 }
 
-void SwapChain::Resize(uint32_t w, uint32_t h)
+bool SwapChain::Resize(uint32_t w, uint32_t h)
 {
 	if (mClientW != w || mClientH != h) {
 
@@ -167,7 +166,10 @@ void SwapChain::Resize(uint32_t w, uint32_t h)
 
 		// update back buffer handles
 		UpdateRTV();
+
+		return true;
 	}
+	return false;
 }
 
 void SwapChain::UpdateRTV()

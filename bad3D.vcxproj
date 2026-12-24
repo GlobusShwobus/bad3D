@@ -171,6 +171,8 @@ dxgi.lib
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\Demo\MainWindow.cpp" />
+    <ClCompile Include="src\Demo\Demo.cpp" />
     <ClCompile Include="src\Graphics\Descriptor\CPUDescriptorAllocator.cpp" />
     <ClCompile Include="src\Graphics\Descriptor\CPUDescriptorRange.cpp" />
     <ClCompile Include="src\Graphics\Engine\CommandList.cpp" />
@@ -189,12 +191,14 @@ dxgi.lib
     <ClInclude Include="src\Demo\Application.h" />
     <ClInclude Include="src\Demo\Events.h" />
     <ClInclude Include="src\Demo\IWin32Window.h" />
-    <ClInclude Include="src\Demo\temp\Demo.h" />
+    <ClInclude Include="src\Demo\Demo.h" />
+    <ClInclude Include="src\Demo\MainWindow.h" />
     <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorAllocator.h" />
     <ClInclude Include="src\Graphics\Descriptor\CPUDescriptorRange.h" />
     <ClInclude Include="src\Common\Defs.h" />
     <ClInclude Include="src\Graphics\Engine\CommandList.h" />
     <ClInclude Include="src\Graphics\Engine\Device.h" />
+    <ClInclude Include="src\Graphics\Engine\FrameContext.h" />
     <ClInclude Include="src\Graphics\Engine\GraphicsEngine.h" />
     <ClInclude Include="src\Common\ThrowIfFailed.h" />
     <ClInclude Include="src\Graphics\Pipeline\PipelineStateSubobject.h" />
@@ -213,7 +217,7 @@ dxgi.lib
     <ClInclude Include="src\Demo\temp\DemoCube2.h" />
     <ClInclude Include="src\Demo\IScene.h" />
     <ClInclude Include="src\Graphics\Resource\IndexView.h" />
-    <ClInclude Include="src\Demo\temp\Mesh.h" />
+    <ClInclude Include="src\Demo\Mesh.h" />
     <ClInclude Include="src\Common\Random.h" />
     <ClInclude Include="src\Common\ViewPtr.h" />
     <ClInclude Include="src\Common\SystemClock.h" />

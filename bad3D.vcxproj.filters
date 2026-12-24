@@ -60,6 +60,12 @@
     <ClCompile Include="src\Common\ThrowIfFailed.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Demo\MainWindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Demo\Demo.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Demo\IScene.h">
@@ -68,7 +74,7 @@
     <ClInclude Include="src\Graphics\Engine\CommandQueue.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Demo\temp\Mesh.h">
+    <ClInclude Include="src\Demo\Mesh.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Demo\temp\DemoCube2.h">
@@ -152,7 +158,13 @@
     <ClInclude Include="src\Common\SystemClock.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Demo\temp\Demo.h">
+    <ClInclude Include="src\Demo\Demo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Demo\MainWindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Graphics\Engine\FrameContext.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

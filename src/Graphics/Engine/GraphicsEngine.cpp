@@ -12,9 +12,9 @@
 
 GraphicsEngine::GraphicsEngine(bool WARP_adapter)
 	:mDevice(WARP_adapter)
-	, mCQDirect(mDevice, D3D12_COMMAND_LIST_TYPE_DIRECT)
-	, mCQCompute(mDevice, D3D12_COMMAND_LIST_TYPE_COMPUTE)
-	, mCQCopy(mDevice, D3D12_COMMAND_LIST_TYPE_COPY)
+	, mCQDirect(mDevice, mCRST,D3D12_COMMAND_LIST_TYPE_DIRECT)
+	, mCQCompute(mDevice, mCRST, D3D12_COMMAND_LIST_TYPE_COMPUTE)
+	, mCQCopy(mDevice, mCRST, D3D12_COMMAND_LIST_TYPE_COPY)
 {
 	// descriptor heaps
 	UINT descriptorSizes[D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES] = { 256,256,32,8 };
@@ -45,7 +45,7 @@ void GraphicsEngine::ReleaseCPUVisibleDescriptors() {
 	}
 }
 
-std::unique_ptr<SwapChain> GraphicsEngine::CreateSwapChain(HWND hWnd, bool vSync) const
+std::unique_ptr<SwapChain> GraphicsEngine::CreateSwapChain(HWND hWnd, bool vSync) 
 {
 	if (!hWnd)
 		throw std::runtime_error{ "HWND handle nullptr" };

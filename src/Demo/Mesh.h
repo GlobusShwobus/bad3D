@@ -6,9 +6,9 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 
-#include "D3D12/GPUResource.h"
-#include "D3D12/IndexView.h"
-#include "D3D12/VertexView.h"
+#include "Graphics/Resource/GPUResource.h"
+#include "Graphics/Resource/IndexView.h"
+#include "Graphics/Resource/VertexView.h"
 
 struct Submesh
 {
@@ -52,14 +52,14 @@ public:
 		(
 			VertexBufferView(
 				mVBufSize,
-				mVertexBuffer.address(),
+				mVertexBuffer.GetGPUAddress(),
 				vertex_offset,
 				vertex_size,
 				vertex_stride
 			),
 			IndexBufferView(
 				mIBufSize,
-				mIndexBuffer.address(),
+				mIndexBuffer.GetGPUAddress(),
 				index_offset,
 				index_size,
 				index_format
@@ -77,11 +77,11 @@ public:
 	}
 
 	ID3D12Resource* const vertex_buffer() const noexcept { 
-		return mVertexBuffer.get(); 
+		return mVertexBuffer.GetID3D12Resource();
 	}
 
 	ID3D12Resource* const index_buffer() const noexcept { 
-		return mIndexBuffer.get(); 
+		return mIndexBuffer.GetID3D12Resource();
 	}
 
 	const std::vector<Submesh>& get_submeshes() const noexcept { 

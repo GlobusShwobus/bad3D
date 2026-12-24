@@ -7,6 +7,7 @@
 #include "Graphics/Engine/GraphicsEngine.h"
 #include "Demo/IScene.h"
 #include "Common/SystemClock.h"
+#include "Demo/MainWindow.h"
 
 class Application {
 
@@ -14,9 +15,11 @@ public:
 
 	Application()
 		:mGFX(false)
+		, mMainWindow(mGFX)
 	{
 	}
 
+	// MAY BE OVERKILL. SEPARATE PEEK MESSAGE AND SCENE RUN? ALL DEPENDS ON THE TRUE PURPOSE OF APP
 	void Run() {
 		mClock.Reset();
 		bool is_running = true;
@@ -38,18 +41,24 @@ public:
 				mCurrentScene->Update(mClock.Delta());
 				mCurrentScene->Render();
 			}
+
+			mMainWindow.Present();
+		}
+	}
+
+
+	void SetScene(IScene* scene) {
+		// TODO: maybe create scene by name or something instead because i need to LoadContent/Unload
+		if (scene) {
+			
+			mCurrentScene = scene;
+			//std::string name = scene->Name();
+			//mScenes[name] = std::move(scene);
 		}
 	}
 
 protected:
 
-	void SetScene(std::unique_ptr<IScene> scene) {
-		// TODO: maybe create scene by name or something instead because i need to LoadContent/Unload
-		if (scene) {
-			std::string name = scene->Name();
-			mScenes[name] = std::move(scene);
-		}
-	}
 
 	void RemoveScene() {
 		// TODO
@@ -57,7 +66,8 @@ protected:
 
 private:
 	GraphicsEngine mGFX;
+	MainWindow mMainWindow;
 	Clock mClock;
-	std::unordered_map<std::string, std::unique_ptr<IScene>> mScenes;
+	//std::unordered_map<std::string, std::unique_ptr<IScene>> mScenes;
 	IScene* mCurrentScene = nullptr;
 };

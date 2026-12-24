@@ -11,8 +11,6 @@
 #include "Demo/Events.h"
 #include "Demo/IScene.h"
 
-// maybe assign mHwnd in constructor ... otherwise shit may go not good.
-
 class IWin32Window
 {
 public:
@@ -51,14 +49,14 @@ protected:
         }
 
         mHwnd = CreateWindowExW(
-            0, 
+            0,
             className,
-            title, 
+            title,
             WS_OVERLAPPEDWINDOW,
             x, y, width, height,
-            nullptr, 
             nullptr,
-            instance, 
+            nullptr,
+            instance,
             this
         );
 
@@ -112,104 +110,7 @@ protected:
             mScene->OnResize(width, height);
     }
 
-    static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-    {
-        if (msg == WM_NCCREATE)
-        {
-            auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
-            auto* self = static_cast<IWin32Window*>(create->lpCreateParams);
-            self->mHwnd = hwnd;
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
-        }
-
-        auto* self = reinterpret_cast<IWin32Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
-        if (!self)
-            return DefWindowProcW(hwnd, msg, wParam, lParam);
-
-        return self->HandleMessage(hwnd, msg, wParam, lParam);
-    }
-
-    LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-    {
-        switch (msg)
-        {
-        case WM_DESTROY:
-        {
-            Event event{};
-            event.type = EventType::WINDOW_DESTROY;
-            OnEvent(event);
-            return 0;
-        }
-
-        case WM_NCDESTROY: // last message this HWND receives
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
-            mHwnd = nullptr;
-            break;
-
-        case WM_SIZE:
-            if (wParam != SIZE_MINIMIZED)
-                OnResize(LOWORD(lParam), HIWORD(lParam));
-            return 0;
-
-        case WM_KEYDOWN:
-        case WM_KEYUP:
-            EmitKey(wParam, lParam, msg == WM_KEYDOWN);
-            return 0;
-
-        case WM_SYSKEYDOWN:
-        case WM_SYSKEYUP:
-            EmitKey(wParam, lParam, msg == WM_SYSKEYDOWN);
-            break; // DefWindowProcW must see these or Alt+F4 stops working
-
-        case WM_LBUTTONDOWN: EmitButton(MouseButtonType::MOUSE_BUTTON_LEFT, true, wParam, lParam); return 0;
-        case WM_LBUTTONUP:   EmitButton(MouseButtonType::MOUSE_BUTTON_LEFT, false, wParam, lParam); return 0;
-        case WM_RBUTTONDOWN: EmitButton(MouseButtonType::MOUSE_BUTTON_RIGHT, true, wParam, lParam); return 0;
-        case WM_RBUTTONUP:   EmitButton(MouseButtonType::MOUSE_BUTTON_RIGHT, false, wParam, lParam); return 0;
-        case WM_MBUTTONDOWN: EmitButton(MouseButtonType::MOUSE_BUTTON_MIDDLE, true, wParam, lParam); return 0;
-        case WM_MBUTTONUP:   EmitButton(MouseButtonType::MOUSE_BUTTON_MIDDLE, false, wParam, lParam); return 0;
-
-        case WM_MOUSEMOVE:
-        {
-            const int x = GET_X_LPARAM(lParam);
-            const int y = GET_Y_LPARAM(lParam);
-
-            if (!mTrackingMouse)
-            {
-                TRACKMOUSEEVENT track{ sizeof(track), TME_LEAVE, hwnd, 0 };
-                mTrackingMouse = TrackMouseEvent(&track) != 0;
-                mLastX = x; // first move after entering has no delta
-                mLastY = y;
-            }
-
-            Event event{};
-            event.type = EventType::MOUSE_MOTION;
-            event.motion = { x, y, x - mLastX, y - mLastY };
-            mLastX = x;
-            mLastY = y;
-            OnEvent(event);
-            return 0;
-        }
-
-        case WM_MOUSELEAVE:
-            mTrackingMouse = false;
-            return 0;
-
-        case WM_MOUSEWHEEL:
-        {
-            // unlike other mouse messages, these are screen coordinates
-            POINT point{ GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
-            ScreenToClient(hwnd, &point);
-
-            Event event{};
-            event.type = EventType::MOUSE_WHEEL;
-            event.wheel = { GET_WHEEL_DELTA_WPARAM(wParam), point.x, point.y };
-            OnEvent(event);
-            return 0;
-        }
-        }
-
-        return DefWindowProcW(hwnd, msg, wParam, lParam);
-    }
+private:
 
     void EmitKey(WPARAM wParam, LPARAM lParam, bool down)
     {
@@ -218,12 +119,12 @@ protected:
             return;
 
         Event event{};
-        event.type = EventType::KEYBOARD;
-        event.key = { key, down };
+        event.type = down ? Event::Type::KEY_DOWN : Event::Type::KEY_UP;
+        event.key = { key, down && (HIWORD(lParam) & KF_REPEAT) != 0 };
         OnEvent(event);
     }
 
-    void EmitButton(MouseButtonType button, bool down, WPARAM wParam, LPARAM lParam)
+    void EmitButton(MouseButton button, bool down, WPARAM wParam, LPARAM lParam)
     {
         // capture so a release outside the window is still delivered
         if (down)
@@ -232,7 +133,7 @@ protected:
             ReleaseCapture();
 
         Event event{};
-        event.type = EventType::MOUSE_BUTTON;
+        event.type = Event::Type::MOUSE_BUTTON;
         event.button = { button, down, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         OnEvent(event);
     }
@@ -300,7 +201,113 @@ protected:
         }
     }
 
-private:
+    static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    {
+        if (msg == WM_NCCREATE)
+        {
+            auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
+            auto* self = static_cast<IWin32Window*>(create->lpCreateParams);
+            self->mHwnd = hwnd;
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+        }
+
+        auto* self = reinterpret_cast<IWin32Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (!self)
+            return DefWindowProcW(hwnd, msg, wParam, lParam);
+
+        return self->HandleMessage(hwnd, msg, wParam, lParam);
+    }
+
+    LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    {
+        switch (msg)
+        {
+        case WM_DESTROY:
+        {
+            Event event{};
+            event.type = Event::Type::WINDOW_DESTROY;
+            OnEvent(event);
+            return 0;
+        }
+
+        case WM_NCDESTROY: // last message this HWND receives
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+            mHwnd = nullptr;
+            break;
+
+        case WM_SIZE:
+            if (wParam != SIZE_MINIMIZED)
+                OnResize(LOWORD(lParam), HIWORD(lParam));
+            return 0;
+
+        case WM_KILLFOCUS:
+        {
+            Event event{};
+            event.type = Event::Type::FOCUS_LOST;
+            OnEvent(event);
+            return 0;
+        }
+
+        case WM_KEYDOWN:
+        case WM_KEYUP:
+            EmitKey(wParam, lParam, msg == WM_KEYDOWN);
+            return 0;
+
+        case WM_SYSKEYDOWN:
+        case WM_SYSKEYUP:
+            EmitKey(wParam, lParam, msg == WM_SYSKEYDOWN);
+            break; // DefWindowProcW must see these or Alt+F4 stops working
+
+        case WM_LBUTTONDOWN: EmitButton(MouseButton::MOUSE_BUTTON_LEFT, true, wParam, lParam); return 0;
+        case WM_LBUTTONUP:   EmitButton(MouseButton::MOUSE_BUTTON_LEFT, false, wParam, lParam); return 0;
+        case WM_RBUTTONDOWN: EmitButton(MouseButton::MOUSE_BUTTON_RIGHT, true, wParam, lParam); return 0;
+        case WM_RBUTTONUP:   EmitButton(MouseButton::MOUSE_BUTTON_RIGHT, false, wParam, lParam); return 0;
+        case WM_MBUTTONDOWN: EmitButton(MouseButton::MOUSE_BUTTON_MIDDLE, true, wParam, lParam); return 0;
+        case WM_MBUTTONUP:   EmitButton(MouseButton::MOUSE_BUTTON_MIDDLE, false, wParam, lParam); return 0;
+
+        case WM_MOUSEMOVE:
+        {
+            const int x = GET_X_LPARAM(lParam);
+            const int y = GET_Y_LPARAM(lParam);
+
+            if (!mTrackingMouse)
+            {
+                TRACKMOUSEEVENT track{ sizeof(track), TME_LEAVE, hwnd, 0 };
+                mTrackingMouse = TrackMouseEvent(&track) != 0;
+                mLastX = x; // first move after entering has no delta
+                mLastY = y;
+            }
+
+            Event event{};
+            event.type = Event::Type::MOUSE_MOTION;
+            event.motion = { x, y, x - mLastX, y - mLastY };
+            mLastX = x;
+            mLastY = y;
+            OnEvent(event);
+            return 0;
+        }
+
+        case WM_MOUSELEAVE:
+            mTrackingMouse = false;
+            return 0;
+
+        case WM_MOUSEWHEEL:
+        {
+            // unlike other mouse messages, these are screen coordinates
+            POINT point{ GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+            ScreenToClient(hwnd, &point);
+
+            Event event{};
+            event.type = Event::Type::MOUSE_WHEEL;
+            event.wheel = { GET_WHEEL_DELTA_WPARAM(wParam), point.x, point.y };
+            OnEvent(event);
+            return 0;
+        }
+        }
+
+        return DefWindowProcW(hwnd, msg, wParam, lParam);
+    }
+
     
     HWND mHwnd = nullptr;
     ViewPtr<IScene> mScene = nullptr;
