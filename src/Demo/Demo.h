@@ -8,6 +8,7 @@
 #include "Demo/InputState.h"
 #include "Graphics/Engine/CommandQueue.h"
 #include "Graphics/Pipeline/RootSignature.h"
+#include "Graphics/Resource/DSVResource.h"
 
 #include "Graphics/Engine/FrameContext.h"
 
@@ -24,7 +25,7 @@ class CUBE final : public IScene
 
 public:
 
-	CUBE(GraphicsEngine& gfx);
+	CUBE(GraphicsEngine& gfx, uint32_t client_width, uint32_t client_height);
 	~CUBE();
 
 	const char* Name() const override {
@@ -42,10 +43,30 @@ protected:
 	void LoadContent(GraphicsEngine& gfx) override;
 	void UnloadContent() override;
 
-	std::vector<VertexPosColor> cube_vertex();
-	std::vector<WORD> cube_index();
+	std::vector<VertexPosColor> CUBE_VERTICIES() {
+		return std::vector<VertexPosColor>{
+			{ DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f) }, // 0
+			{ DirectX::XMFLOAT3(-1.0f,  1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 0.0f) }, // 1
+			{ DirectX::XMFLOAT3(1.0f,  1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 0.0f) }, // 2
+			{ DirectX::XMFLOAT3(1.0f, -1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 0.0f) }, // 3
+			{ DirectX::XMFLOAT3(-1.0f, -1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 1.0f) }, // 4
+			{ DirectX::XMFLOAT3(-1.0f,  1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 1.0f) }, // 5
+			{ DirectX::XMFLOAT3(1.0f,  1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 1.0f) }, // 6
+			{ DirectX::XMFLOAT3(1.0f, -1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 1.0f) }  // 7		
+		};
+	}
+	std::vector<WORD> CUBE_INDECIES() {
+		return std::vector<WORD>{
+			0, 1, 2, 0, 2, 3,
+				4, 6, 5, 4, 7, 6,
+				4, 5, 1, 4, 1, 0,
+				3, 2, 6, 3, 6, 7,
+				1, 5, 6, 1, 6, 2,
+				4, 0, 3, 4, 3, 7
+		};
+	}
 
-	void PrepareBuffers();
+	void PrepareBuffers(GraphicsEngine& gfx);
 	void UpdateCamera();
 
 private:
@@ -55,6 +76,8 @@ private:
 	std::unique_ptr<RootSignature> mRootSignature;
 	KeyboardState mKb;
 	MouseState mMouse;
+
+	DSVResource mDepthBuffer;
 
 	// old shit
 	std::unique_ptr<Mesh> mMesh;
@@ -73,6 +96,7 @@ private:
 
 	FLOAT mClearColor[4] = { 1.0f, 0.0f, 0.0f, 1.0f };
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> mDepthBuffer;
 	Microsoft::WRL::ComPtr<ID3D12PipelineState> mPipelineState;
+
+	bool mRunning = false;
 };

@@ -18,6 +18,7 @@ class CommandQueue {
 public:
 
 	void SubmitCommandList(std::unique_ptr<CommandList> list);
+	void DiscardSubmittedLists();
 
 	std::unique_ptr<CommandList> GetCommandList();
 
@@ -57,27 +58,27 @@ protected:
 
 	~CommandQueue();
 
-private:
+	void RetireCompleted(uint64_t completed);
 
-	struct CommandListInFlight
-	{
-		uint64_t signal;
-		std::vector<std::unique_ptr<CommandList>> lists;
-	};
+private:
 
 	uint64_t Signal();
 
 	Device& mDevice;
 	CentralResourceStateTracker& mResoruceStateTracker;
 
-	D3D12_COMMAND_LIST_TYPE mType;
 
+	D3D12_COMMAND_LIST_TYPE mType;
 	Microsoft::WRL::ComPtr<ID3D12CommandQueue> mID3D12CommandQueue;
 	Microsoft::WRL::ComPtr<ID3D12Fence> mFence;
 	std::atomic<uint64_t> mFenceCounter;
 
-	std::queue<CommandListInFlight> mInFlightLists;
-	std::vector<std::unique_ptr<CommandList>> mSubmissions;
+
+	using CommandLists = std::vector<std::unique_ptr<CommandList>>;
+	CommandLists mSubmissions;
+	CommandLists mAvailableLists;
+	std::queue<std::pair<uint64_t, CommandLists>> mInFlightLists;
+
 
 	std::mutex mSubmitListLock;
 	std::mutex mFlightListLock;

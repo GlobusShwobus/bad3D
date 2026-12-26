@@ -520,6 +520,23 @@ void CommandList::CopyResource(ID3D12Resource* dstRes, ID3D12Resource* srcRes) {
 	TrackResource(srcRes);
 }
 
+void CommandList::CopyBuffer(ID3D12Resource* dest, UINT64 dest_offset, const void* data, UINT64 size)
+{
+	if (size == 0) return;
+	if (!dest || !data)
+		throw std::invalid_argument{ "CopyBuffer: nullptr argument" };
+
+	// needs to return the CPU pointer AND the page resource + offset
+	const auto upload = mUploadBuffer->Allocate(size, 16);
+	std::memcpy(upload.MappedCPUAddress(), data, size);
+
+	TransitionBarrier(dest, D3D12_RESOURCE_STATE_COPY_DEST, false);
+	FlushResourceBarriers();
+
+	mID3D12CommandList->CopyBufferRegion(dest, dest_offset, upload.GetID3D12Resource(), upload.GetOffsetInResource(), size);
+	TrackResource(dest);
+}
+
 void CommandList::SetGraphicsDynamicConstantBuffer(uint32_t root_index, uint64_t size_in_bytes, const void* data)
 {
 	// constant buffers must be 256 byte aligned

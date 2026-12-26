@@ -50,35 +50,27 @@ void CommandQueue::SubmitCommandList(std::unique_ptr<CommandList> list) {
 	mSubmissions.push_back(std::move(list));
 }
 
+void CommandQueue::DiscardSubmittedLists()
+{
+	std::lock_guard lock(mSubmitListLock);
+	mSubmissions.clear();
+}
+
 std::unique_ptr<CommandList> CommandQueue::GetCommandList() 
 {
-	std::unique_ptr<CommandList> list;
+	// retire any lists, it is important because of list->reset, which may otherwise track stale resources
+	RetireCompleted(GetCompletedValue());
+	// if any available list
 	{
 		std::lock_guard lock(mFlightListLock);
-		if (!mInFlightLists.empty() && GetCompletedValue() >= mInFlightLists.front().signal)
-		{
-			std::vector<std::unique_ptr<CommandList>>& lists = mInFlightLists.front().lists;
-
-			if (lists.empty()) {
-				mInFlightLists.pop();
-			}
-			else {
-				list = std::move(lists.back());
-				lists.pop_back();
-
-				if (lists.empty()) {
-					mInFlightLists.pop();
-				}
-			}
-
-			list->Reset();
+		if (!mAvailableLists.empty()) {
+			std::unique_ptr<CommandList> list = std::move(mAvailableLists.back());
+			mAvailableLists.pop_back();
+			return list;
 		}
 	}
 
-	if (!list)
-		list = std::unique_ptr<CommandList>(new CommandList(mDevice, mType));
-
-	return list;
+	return std::unique_ptr<CommandList>(new CommandList(mDevice, mType));
 }
 
 uint64_t CommandQueue::Execute()
@@ -148,6 +140,19 @@ bool CommandQueue::WaitUntilCompletion(uint64_t until, DWORD milliseconds)
 	return ::WaitForSingleObject(event_handle.Get(), milliseconds) == WAIT_OBJECT_0;
 }
 
+void CommandQueue::RetireCompleted(uint64_t completed)
+{
+	std::lock_guard lock(mFlightListLock);
+
+	while (!mInFlightLists.empty() && mInFlightLists.front().first <= completed) {
+		for (auto& list : mInFlightLists.front().second) {
+			list->Reset(); // must drop tracked objects
+			mAvailableLists.push_back(std::move(list));
+		}
+		mInFlightLists.pop();
+	}
+}
+
 uint64_t CommandQueue::Signal()
 {
 	const uint64_t value = ++mFenceCounter;
@@ -165,14 +170,11 @@ void CommandQueue::Flush() {
 		std::lock_guard lock(mExecuteLock);
 		value = Signal();
 	}
-	WaitUntilCompletion(value, INFINITE);
+	if (!WaitUntilCompletion(value))
+		throw std::runtime_error("Flush: wait failed");
 
-	//std::lock_guard guard(mFlightListLock);
-	//for (auto& entry : mInFlightLists) {
-	//	if (entry.signal > value) continue; // submitted after this flush
-	//	for (auto& list : entry.lists)
-	//		list->ReleaseTrackedObjects();
-	//}
+	// flush retires any command lists because the command lists should let go of any stale resource it tracks
+	RetireCompleted(value);
 }
 
 

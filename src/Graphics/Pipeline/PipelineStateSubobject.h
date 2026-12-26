@@ -3,7 +3,7 @@
 #include <d3d12.h>
 
 template <typename T, D3D12_PIPELINE_STATE_SUBOBJECT_TYPE TypeValue>
-struct PipelineStateSubobject
+struct alignas(void*) PipelineStateSubobject
 {
 	PipelineStateSubobject() = default;
 
@@ -19,6 +19,14 @@ struct PipelineStateSubobject
 	D3D12_PIPELINE_STATE_SUBOBJECT_TYPE Type = TypeValue;
 	T object{};
 };
+
+static constexpr D3D12_RASTERIZER_DESC RasterizerSolidBackCull() noexcept {
+	D3D12_RASTERIZER_DESC desc = {};
+	desc.FillMode = D3D12_FILL_MODE_SOLID;
+	desc.CullMode = D3D12_CULL_MODE_BACK; // clockwise is front
+	desc.DepthClipEnable = TRUE;          // zero-init would disable clipping
+	return desc;
+}
 
 static constexpr D3D12_INPUT_ELEMENT_DESC InputElementPosition(
 	UINT                       semantic_index,

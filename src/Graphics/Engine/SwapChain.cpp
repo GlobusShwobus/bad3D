@@ -107,6 +107,8 @@ uint64_t SwapChain::Present()
 
 	auto list = queue.GetCommandList();
 	
+	list->TransitionBarrier(mRenderTargets[mCurrentBBIndex].Get(), D3D12_RESOURCE_STATE_PRESENT);
+
 	queue.SubmitCommandList(std::move(list));
 
 	mFenceValues[mCurrentBBIndex] = queue.Execute();

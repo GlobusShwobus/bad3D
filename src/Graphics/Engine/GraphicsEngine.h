@@ -7,7 +7,9 @@
 #include "Graphics/Resource/CentralResourceStateTracker.h"
 
 class SwapChain;
+class CPUDescriptorAllocator;
 class CPUDescriptorRange;
+class GPUResource;
 
 class GraphicsEngine
 {
@@ -56,6 +58,9 @@ public:
 	CPUDescriptorRange RequestCPUVisibleDescriptors(D3D12_DESCRIPTOR_HEAP_TYPE heap_type, UINT num_descriptors);
 
 	void ReleaseCPUVisibleDescriptors();
+
+
+	GPUResource CreateCommitedResource(const D3D12_HEAP_PROPERTIES& heap_property, D3D12_HEAP_FLAGS heap_flags, const D3D12_RESOURCE_DESC& resource_desc, D3D12_RESOURCE_STATES initial_state, const D3D12_CLEAR_VALUE* clear_value = nullptr);
 
 	void Flush() {
 		mCQDirect.Flush();

@@ -19,6 +19,8 @@ class CommandList
 {
 public:
 
+	void Reset();
+
 	D3D12_COMMAND_LIST_TYPE GetCommandListType() const {
 		return mType;
 	}
@@ -43,6 +45,8 @@ public:
 
 	void CopyResource(ID3D12Resource* dstRes, ID3D12Resource* srcRes);
 
+	void CopyBuffer(ID3D12Resource* dest, UINT64 dest_offset,
+		const void* data, UINT64 size);
 
 	void SetGraphicsDynamicConstantBuffer(uint32_t root_index, uint64_t size_in_bytes, const void* data);
 
@@ -93,8 +97,6 @@ protected:
 
 		mID3D12CommandList->SetDescriptorHeaps(numHeaps, heaps);
 	}
-
-	void Reset();
 
 	void ReleaseTrackedObjects();
 

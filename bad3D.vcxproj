@@ -204,8 +204,8 @@ dxgi.lib
     <ClInclude Include="src\Graphics\Pipeline\PipelineStateSubobject.h" />
     <ClInclude Include="src\Demo\InputState.h" />
     <ClInclude Include="src\Graphics\Resource\CentralResourceStateTracker.h" />
+    <ClInclude Include="src\Graphics\Resource\DSVResource.h" />
     <ClInclude Include="src\Graphics\Resource\ResourceState.h" />
-    <ClInclude Include="src\Graphics\Resource\GPUResourceAlloc.h" />
     <ClInclude Include="src\Graphics\Engine\SwapChain.h" />
     <ClInclude Include="src\Graphics\Resource\GPUResource.h" />
     <ClInclude Include="src\Graphics\Resource\DynamicUploadBuffer.h" />

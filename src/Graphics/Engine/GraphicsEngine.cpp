@@ -1,7 +1,8 @@
 #include "Graphics/Engine/GraphicsEngine.h"
 
 #include <map>
-
+#include "Common/ThrowIfFailed.h"
+#include "Graphics/Resource/GPUResource.h"
 #include "Graphics/Descriptor/CPUDescriptorRange.h"
 #include "Graphics/Descriptor/CPUDescriptorAllocator.h"
 #include "Graphics/Engine/SwapChain.h"
@@ -43,6 +44,24 @@ void GraphicsEngine::ReleaseCPUVisibleDescriptors() {
 	for (int i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i) {
 		mCPUDescriptorAllocators[i]->ReleaseStaleDescriptors();
 	}
+}
+
+GPUResource GraphicsEngine::CreateCommitedResource(const D3D12_HEAP_PROPERTIES& heap_property, D3D12_HEAP_FLAGS heap_flags, const D3D12_RESOURCE_DESC& resource_desc, D3D12_RESOURCE_STATES initial_state, const D3D12_CLEAR_VALUE* clear_value)
+{
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+
+	ThrowIfFailed(
+		mDevice->CreateCommittedResource(
+			&heap_property,
+			heap_flags,
+			&resource_desc,
+			initial_state,
+			clear_value,
+			IID_PPV_ARGS(&resource)
+		)
+	);
+
+	return GPUResource{ mCRST, resource,initial_state };
 }
 
 std::unique_ptr<SwapChain> GraphicsEngine::CreateSwapChain(HWND hWnd, bool vSync) 

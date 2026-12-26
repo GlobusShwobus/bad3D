@@ -3,15 +3,25 @@
 #include <stdexcept>
 
 #include "Common/Defs.h"
+#include "Graphics/Resource/CentralResourceStateTracker.h"
 
 GPUResource::GPUResource(
-    Microsoft::WRL::ComPtr<ID3D12Resource> resource
+    CentralResourceStateTracker& tracker,
+    Microsoft::WRL::ComPtr<ID3D12Resource> resource,
+    D3D12_RESOURCE_STATES initial_state
 )
-    : mResource(resource)
-    , mAddress{ UNINITALIZED_UINT64 }
+    : mTracker(&tracker)
+    , mResource(std::move(resource))
 {
     if (!mResource)
         throw std::invalid_argument("nullptr");
 
-    mAddress = mResource->GetGPUVirtualAddress();
+    mTracker->AddTracker(mResource.Get(), initial_state);
+}
+
+void GPUResource::Reset() noexcept {
+    if (mResource) {
+        mTracker->RemoveTracker(mResource.Get()); // untrack first
+        mResource.Reset();                        // then release
+    }
 }

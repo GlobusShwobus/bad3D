@@ -109,7 +109,6 @@ void DemoCube2::load_content(GraphicsDevice* device, RenderWindow* window)
 	//other
 	mRenderWindow->set_clear_color(color[0], color[1], color[2], color[3]);
 	// scissor rect is responsible for culling any pixels that are not within the dimensions of the RT
-
 	mScissorRect = D3D12_RECT{ 0,0,LONG_MAX, LONG_MAX };
 
 	// viewport rect is responsible for saying where to write to but it should not be outside the RT
@@ -521,7 +520,7 @@ std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> DemoCube2::prepare_buffers(I
 	// to achieve both tracking of bytes is required
 	UINT64 vertex_buffer_offset = 0;
 	UINT64 index_buffer_offset = 0;
-	for (int i=0;i<shapes.size();i++)
+	for (int i=0;i<shapes.size();i++) 3D
 	{
 		auto& vertex_buffer = shapes[i].vertices;
 		auto& index_buffer = shapes[i].indices;
