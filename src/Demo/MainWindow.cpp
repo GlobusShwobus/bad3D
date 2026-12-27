@@ -120,8 +120,7 @@ void MainWindow::Present() {
 	mSwapChain->Present();
 }
 
-void MainWindow::Clear() const
-{
+void MainWindow::Clear() const {
 	mSwapChain->Clear(mClearColor);
 }
 

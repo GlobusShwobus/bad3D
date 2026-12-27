@@ -111,7 +111,7 @@ void SwapChain::Clear(const float clear_color[4])
 	queue.SubmitCommandList(std::move(list));
 }
 
-uint64_t SwapChain::Present()
+void SwapChain::Present()
 {
 	auto& queue = mEngine.GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
 
@@ -135,8 +135,7 @@ uint64_t SwapChain::Present()
 	// update the new back buffer index
 	mCurrentBBIndex = mDXGISwapChain->GetCurrentBackBufferIndex();
 
-	// return the value of the signal of the newly set back buffer. it may not be done presenting from the frame before, so the system may need to stall the CPU
-	return mFenceValues[mCurrentBBIndex];
+	queue.WaitUntilCompletion(mFenceValues[mCurrentBBIndex]);
 }
 
 bool SwapChain::Resize(uint32_t w, uint32_t h)

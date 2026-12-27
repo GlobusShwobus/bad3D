@@ -34,7 +34,7 @@ public:
 	void Clear(const float clear_color[4]);
 
 	// presents render target to the screen
-	uint64_t Present();
+	void Present();
 
 	// returns true if resized, and if it did resize it flushes the command queue. Returns false if it did not resize
 	bool Resize(uint32_t width, uint32_t height);

@@ -1,7 +1,3 @@
-*. IMPORTANT: Render window no longer handles begin and end frame logic. Ideally RTV state management is moved to the command list
-			 however temporarily to make it compile it will be handled in the demo code.
-*. IMPORTANT: Render window no longer forces a stall on present, instead it returns the signal value of the new back buffer.
-			 Demo code must handle it.
 
 1.1. once the command list is fully formed the states of resource must be handled somewhere (currently CommandListSubmissionQueue seems to be the place to do it)
 1.2. once the command list is fully formed CommandListSubmissionQueue get_command_list must be reviewed, specifically the reset logic for both allocator and list
@@ -29,6 +25,8 @@
 8.1 CommandList Set pipeline shit methods are not super clear. D3D12 neatly names the function for the step, like RS rasterizer, OM output merger etc. i like that
 	and want that reflected...
 8.2 Make RTV class, swap chain shits out the RTV class, command list uses the RTV class.
+
+9.1 Compare x86 vs x64 builds. Seems like i might have cheap correctness issues to fix.
 
 *. Device init returns bool, but it can only return true, on any error it throws. To fix it meaningfully i need my error codes type.
 *. Some parts of the code require query interface to get a newer version of something from older (for instance factory and swap chain). It's a bit weird
