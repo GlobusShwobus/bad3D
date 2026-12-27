@@ -26,6 +26,9 @@
 
 7.1 SwapChain adds/removes tracking from the BB manually. Need some class to wrap it probably
 
+8.1 CommandList Set pipeline shit methods are not super clear. D3D12 neatly names the function for the step, like RS rasterizer, OM output merger etc. i like that
+	and want that reflected...
+8.2 Make RTV class, swap chain shits out the RTV class, command list uses the RTV class.
 
 *. Device init returns bool, but it can only return true, on any error it throws. To fix it meaningfully i need my error codes type.
 *. Some parts of the code require query interface to get a newer version of something from older (for instance factory and swap chain). It's a bit weird

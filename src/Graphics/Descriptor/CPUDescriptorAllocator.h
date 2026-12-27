@@ -20,6 +20,8 @@ public:
 		D3D12_DESCRIPTOR_HEAP_TYPE type, uint32_t size, uint32_t heap_increment_stride
 	);
 
+	~CPUDescriptorAllocator();
+
 	// tries to allocate a CPU visible descriptor range, returns a null range on failure.
 	// locks the class for all allocation purposes but allows for freeing descriptors as it uses a different lock.
 	CPUDescriptorRange Allocate(const Device& device, uint32_t requested_size);

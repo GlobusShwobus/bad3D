@@ -104,11 +104,13 @@ private:
 
 
 DynamicUploadBuffer::DynamicUploadBuffer(Device& device, PageSize page_size)
-	:mDevice(device), mPageSize(static_cast<UINT64>(page_size))
+	:mDevice(device), mPageSize(static_cast<UINT64>(page_size)), mCurrentPage(nullptr)
 {
 	if (mDevice.IsNull())
 		throw std::runtime_error{ "nullptr" };
 }
+
+DynamicUploadBuffer::~DynamicUploadBuffer() = default;
 
 GPUResourcePage* DynamicUploadBuffer::RequestPage()
 {

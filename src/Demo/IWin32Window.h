@@ -40,7 +40,7 @@ protected:
     }
 
     bool Create(LPCWSTR className, HINSTANCE instance, LPCWSTR title,
-        int x, int y, int width, int height) noexcept
+        int x, int y, int window_width, int window_height) noexcept
     {
         if (mHwnd)
         {
@@ -53,7 +53,7 @@ protected:
             className,
             title,
             WS_OVERLAPPEDWINDOW,
-            x, y, width, height,
+            x, y, window_width, window_height,
             nullptr,
             nullptr,
             instance,

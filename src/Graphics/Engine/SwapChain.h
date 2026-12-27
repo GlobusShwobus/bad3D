@@ -6,23 +6,6 @@
 
 #include "Graphics/Descriptor/CPUDescriptorRange.h"
 
-/*
-
-THE SWAP CHAIN CURRENTLY SETS TO PRESENT STATE AT PRESENT, BUT DOES NOT SET TO RENDER STATE
-SO... SOMEONE HAS TO!!!!
-
-
-void RenderWindow::begin()
-{
-	auto pre_condition_list = mQueue->get_command_list();
-
-	pre_condition_list->transition(mBackBuffers[mBackBufferIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-	pre_condition_list->clear_RTV(mRTVHandles[mBackBufferIndex], mWindowColor);
-
-	mQueue->submit(std::move(pre_condition_list));
-}
-*/
-
 class GraphicsEngine;
 
 class SwapChain final
@@ -47,6 +30,10 @@ public:
 		return mRenderTargetDescRange.GetHandle(mCurrentBBIndex);
 	}
 
+	// resets render target
+	void Clear(const float clear_color[4]);
+
+	// presents render target to the screen
 	uint64_t Present();
 
 	// returns true if resized, and if it did resize it flushes the command queue. Returns false if it did not resize

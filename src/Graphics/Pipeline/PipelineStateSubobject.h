@@ -20,11 +20,13 @@ struct alignas(void*) PipelineStateSubobject
 	T object{};
 };
 
-static constexpr D3D12_RASTERIZER_DESC RasterizerSolidBackCull() noexcept {
+static constexpr D3D12_RASTERIZER_DESC RasterizerSolidBackCull() noexcept 
+{
 	D3D12_RASTERIZER_DESC desc = {};
 	desc.FillMode = D3D12_FILL_MODE_SOLID;
 	desc.CullMode = D3D12_CULL_MODE_BACK; // clockwise is front
 	desc.DepthClipEnable = TRUE;          // zero-init would disable clipping
+	D3D12_RASTERIZER_DESC ass{};
 	return desc;
 }
 

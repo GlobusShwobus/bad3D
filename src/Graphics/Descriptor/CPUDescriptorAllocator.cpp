@@ -1,5 +1,6 @@
 #include "Graphics/Descriptor/CPUDescriptorAllocator.h"
 
+#include <cassert>
 #include <stdexcept>
 #include <map>
 #include <wrl/client.h>
@@ -163,6 +164,9 @@ CPUDescriptorAllocator::CPUDescriptorAllocator(
 	assert(size >= 1 && "poop");
 }
 
+CPUDescriptorAllocator::~CPUDescriptorAllocator() = default;
+
+
 CPUDescriptorRange CPUDescriptorAllocator::Allocate(const Device& device, uint32_t requested_size)
 {
 	assert(requested_size > 0);
@@ -223,8 +227,7 @@ void CPUDescriptorAllocator::ReleaseStaleDescriptors()
 	std::vector<StaleDescriptor> ready;
 	{
 		std::lock_guard lock(mStaleLock);
-		ready = std::move(mStaleDescriptors);
-		mStaleDescriptors.resize(0);
+		ready.swap(mStaleDescriptors);
 	}
 
 	// no op

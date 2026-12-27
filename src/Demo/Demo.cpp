@@ -6,6 +6,7 @@
 #include "Graphics/Engine/CommandQueue.h"
 #include "Graphics/Engine/CommandList.h"
 #include "Graphics/Pipeline/PipelineStateSubobject.h"
+#include "Graphics/Engine/FrameContext.h"
 
 #include "Common/ThrowIfFailed.h"
 #include "Demo/Mesh.h"
@@ -22,6 +23,80 @@ CUBE::~CUBE() {
 	UnloadContent();
 }
 
+void CUBE::Update(double delta)
+{
+    if (mInit) {
+        mAge += delta;
+
+        // update the model matrix
+        float angle = static_cast<float>(mAge * 90.0);
+        const DirectX::XMVECTOR rotationAxis = DirectX::XMVectorSet(0, 1, 1, 0);
+        DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationAxis(rotationAxis, DirectX::XMConvertToRadians(angle));
+
+        mModelMatrix = rotation;
+
+        // Update the view matrix.
+        const DirectX::XMVECTOR eyePosition = DirectX::XMVectorSet(camX, camY, camZ, 1);
+        const DirectX::XMVECTOR focusPoint = DirectX::XMVectorSet(0, 0, 0, 1);
+        const DirectX::XMVECTOR upDirection = DirectX::XMVectorSet(0, 1, 0, 0);
+        mViewMatrix = DirectX::XMMatrixLookAtLH(eyePosition, focusPoint, upDirection);
+
+        // update the proj matrix
+        // note: the depth buffer is the size size as the window client size, but since i don't store the window here just do this instead.
+        // doesn't matter for now
+        UINT client_width = mDepthBuffer.GetWidth();
+        UINT client_height = mDepthBuffer.GetHeight();
+
+        client_height = 1 > client_height ? 1 : client_height;
+        float aspectRatio = client_width / static_cast<float>(client_height);
+
+        mProjectionMatrix = DirectX::XMMatrixPerspectiveFovLH(DirectX::XMConvertToRadians(mFOV), aspectRatio, 0.1f, 100.0f);
+    }
+}
+
+void CUBE::Render(const FrameContext& context)
+{
+    if (mInit) {
+        // find a command list either via render window helper or caching queue directly, makes not a lot of difference atm (later queue should accept batch work)
+        auto command_list = mGFXQueue.GetCommandList();
+
+        // clear DSV
+        command_list->ClearDSV(mDepthBuffer, D3D12_CLEAR_FLAG_DEPTH);
+
+        // set pipe and root
+        command_list->SetPipelineState(mPipelineState.Get());
+        command_list->SetGraphicsRootSignature(*mRootSignature);
+
+        // set input assembler topology
+        command_list->SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        // rasteriser state
+        command_list->SetViewports({ mViewport }); // doesn't have to be set each frame, but the way i have it now it requires more command queues to do so fuck it
+        command_list->SetScissorRects({ mScissorRect });// doesn't have to be set each frame, but the way i have it now it requires more command queues to do so fuck it
+        
+        // output merger state - if using swap chain back buffer, changes every frame
+        command_list->SetRenderTarget(context.RTVResource,context.RTVHandle, mDepthBuffer.GetID3D12Resource(), mDepthBuffer.DSV());
+
+        // haven't made it past this point
+
+        // root constants
+        const UINT matrix_32bit_value_count = sizeof(DirectX::XMMATRIX) / sizeof(UINT); //16
+        command_list->SetGraphics32BitConstants(0, matrix_32bit_value_count, &mViewMatrix);
+        command_list->SetGraphics32BitConstants(1, matrix_32bit_value_count, &mProjectionMatrix);
+        command_list->SetGraphics32BitConstants(2, matrix_32bit_value_count, &mModelMatrix);
+
+        // THIS STUFF IS PER OBJECT
+        int modelMatrixIndex = 0;//THIS IS JUST A DEMO WHO GIVES A FUCK
+        for (const auto& mesh : *mMesh) {
+            command_list->SetVertexBuffer(0, mesh.vertex_view.GetView());
+            command_list->SetIndexBuffer(mesh.index_view.GetView());
+            command_list->DrawIndexed(mesh.index_view.GetElementCount(), 1, 0, 0, 0);
+        }
+
+        // submit work. execute is called by present, so don't call it manually
+        mGFXQueue.SubmitCommandList(std::move(command_list));
+    }
+}
+
 void CUBE::OnResize(uint32_t width, uint32_t height)
 {
     mDepthBuffer.Resize(width, height);
@@ -34,6 +109,9 @@ void CUBE::OnEvent(const Event& event)
 {
     switch (event.type)
     {
+    case Event::Type::WINDOW_DESTROY:
+        mInit = false;
+        break;
     case Event::Type::KEY_DOWN:
         mKb.Set(event.key.key, true);
         if (event.key.key == Key::F11 && !event.key.repeat)
@@ -83,15 +161,10 @@ void CUBE::LoadContent(GraphicsEngine& gfx)
     );
 
     D3D12_INPUT_ELEMENT_DESC inputLayout[] = {
-        InputElementPosition(),
-        InputElementColor(),
-        // intentionally making a different order, should never actually write code like this but it is possible
-        //easy::input_element_color(0, DXGI_FORMAT_R32G32B32_FLOAT,0, sizeof(DirectX::XMFLOAT3)),
-        //easy::input_element_position(0, DXGI_FORMAT_R32G32B32_FLOAT, 0,0)
+        InputElementPosition(0, DXGI_FORMAT_R32G32B32_FLOAT),
+        InputElementColor(0, DXGI_FORMAT_R32G32B32_FLOAT),
     };
 
-
-    // pipeline state object
     D3D12_RT_FORMAT_ARRAY rtvFormats = {};
     rtvFormats.NumRenderTargets = 1;
     rtvFormats.RTFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -111,7 +184,7 @@ void CUBE::LoadContent(GraphicsEngine& gfx)
     pipelineStateStream.pRootSignature = mRootSignature->GetID3D12RootSignature();
     pipelineStateStream.InputLayout = { inputLayout, _countof(inputLayout) };
     pipelineStateStream.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    pipelineStateStream.Rasterizer = easy::rasterizer_solid_backcull();
+    pipelineStateStream.Rasterizer = RasterizerSolidBackCull();
     pipelineStateStream.VS = { vertexShaderBlob->GetBufferPointer(), vertexShaderBlob->GetBufferSize() };
     pipelineStateStream.PS = { pixelShaderBlob->GetBufferPointer(), pixelShaderBlob->GetBufferSize() };
     pipelineStateStream.DSVFormat = DXGI_FORMAT_D32_FLOAT;
@@ -142,7 +215,17 @@ void CUBE::LoadContent(GraphicsEngine& gfx)
     camY = 0;
     camZ = -10;
 
-    mRunning = true;
+    mInit = true;
+}
+
+void CUBE::UnloadContent()
+{
+    mInit = false;
+    mGFXQueue.Flush();
+
+    mRootSignature.reset();
+    mMesh.reset();
+    mPipelineState.Reset();
 }
 
 void CUBE::PrepareBuffers(GraphicsEngine& gfx)

@@ -1,22 +1,14 @@
 #include <sstream>
 #include <fstream>
 
-#include "Tools/Stopwatch.h"
-#include "Tools/ViewPtr.h"
+#include "Demo/Application.h"
+#include "Demo/Demo.h"
 
-#include "App/GraphicsDevice.h"
-#include "App/RenderWindow.h"
-#include <DirectXMath.h>
-
-#include "D3D12/EasyDirectX.h"
-#include "D3D12/EasyDirectXUtils.h"
-
-#include "Demo/DemoCube2.h"
 
 void find_centered_pos(UINT client_width, UINT client_height, UINT& xOut, UINT& yOut);
 HRESULT enable_GPU_debug_layer();
 
-static int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
+int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
 
 	// Windows 10 Creators update adds Per Monitor V2 DPI awareness context.
@@ -30,40 +22,17 @@ static int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR p
 	UINT x, y;
 	find_centered_pos(1280, 720, x,y);
 
-	RenderWindowInitSettings window_desc = {};
-	window_desc.register_name = L"RenderWindow";
-	window_desc.window_name = L"Window";
-	window_desc.hInstance = hInstance;
-	window_desc.cX = x;
-	window_desc.cY = y;
-	window_desc.cWidth = 1280;
-	window_desc.cHeight = 720;
+
 
 
 	try {
-		GFX::DeviceEasyRAII device(false);
+		Application app;
 
-		Win32EventPump event_pump;
+		app.CreateScene();
 
-		RenderWindow window(event_pump.events(), window_desc);
+		app.Run();
 
-		DemoCube2 demo(event_pump.get_state());
-		demo.load_content(&device, &window);
-
-		while (event_pump.pump_events())
-		{
-			const auto& events = event_pump.events()
-
-			demo.on_update(); // the demo's on_update() method should always be independent from graphics operations.
-						      // if it does do maybe some compute / copy work for special logic, it must then handle sync itself using device given queues
-
-			window.begin(); // rendering begin
-
-			demo.on_render(); // on render, all demo related rendering (finalization) should occur here
-
-			window.present(); // rendering end
-		}
-		
+		app.DestroyScene();
 	}
 	catch (const std::exception& e)
 	{

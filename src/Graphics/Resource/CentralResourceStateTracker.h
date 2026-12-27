@@ -47,7 +47,7 @@ public:
 		mLock.lock();
 	}
 
-	void unLock() {
+	void unlock() {
 		mLock.unlock();
 	}
 

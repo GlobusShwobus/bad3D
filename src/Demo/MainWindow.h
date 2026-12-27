@@ -1,15 +1,19 @@
 #pragma once
 
+#include <cstdint>
+#include <memory>
+
 #include "Demo/IWin32Window.h"
 #include "Demo/Events.h"
 
 class GraphicsEngine;
 class SwapChain;
+struct FrameContext;
 
 class MainWindow : public IWin32Window {
 public:
 
-	MainWindow(GraphicsEngine& gfx);
+	MainWindow(GraphicsEngine& gfx, uint32_t client_width, uint32_t client_height);
 
 	~MainWindow();
 
@@ -19,9 +23,7 @@ public:
 
 	void ToggleFullscreen();
 
-	void Present() {
-		mSwapChain->Present();
-	}
+	void Present();
 
 	uint32_t GetClientWidth() const noexcept {
 		return mCWidth;
@@ -31,9 +33,17 @@ public:
 		return mCHeight;
 	}
 
+	FrameContext GetFrameContext() const;
+
+	void Clear() const;
+
 	void SetScene(IScene* scene) {
 		IWin32Window::SetScene(scene);
 	}
+
+	void Show();
+
+	void Hide();
 
 protected:
 
@@ -54,4 +64,6 @@ private:
 
 	uint32_t mCWidth;
 	uint32_t mCHeight;
+	
+	float mClearColor[4] = { 1,0,0,1 };
 };

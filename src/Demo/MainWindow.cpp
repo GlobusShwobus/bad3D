@@ -5,8 +5,10 @@
 
 #include "Graphics/Engine/SwapChain.h"
 #include "Graphics/Engine/GraphicsEngine.h"
+#include "Graphics/Engine/FrameContext.h"
 
-MainWindow::MainWindow(GraphicsEngine& gfx)
+MainWindow::MainWindow(GraphicsEngine& gfx, uint32_t client_width, uint32_t client_height)
+	:mCWidth(client_width), mCHeight(client_height), mFullscreen(false), mWindowRect{}
 {
 	static bool sWindowIsRegistered = false;
 	static const std::wstring class_name = L"MainWindow";
@@ -30,7 +32,30 @@ MainWindow::MainWindow(GraphicsEngine& gfx)
 			sWindowIsRegistered = true;
 	}
 
-	if (!Create(class_name.c_str(), hInstance, L"MainWindowKek", CW_USEDEFAULT, CW_USEDEFAULT, 1280, 720))
+	// Convert desired client dimensions to outer window dimensions.
+	RECT rect{
+		0,
+		0,
+		static_cast<LONG>(client_width),
+		static_cast<LONG>(client_height)
+	};
+
+	constexpr DWORD window_style = WS_OVERLAPPEDWINDOW;
+	constexpr DWORD window_ex_style = 0;
+
+	if (!AdjustWindowRectEx(
+		&rect,
+		window_style,
+		FALSE, // No menu
+		window_ex_style))
+	{
+		throw std::runtime_error{ "AdjustWindowRectEx failed" };
+	}
+
+	const int window_width = rect.right - rect.left;
+	const int window_height = rect.bottom - rect.top;
+
+	if (!Create(class_name.c_str(), hInstance, L"MainWindowKek", CW_USEDEFAULT, CW_USEDEFAULT, window_width, window_height))
 		throw std::runtime_error{ "idk something wrong" };
 
 	mSwapChain = gfx.CreateSwapChain(GetHWND(), true);
@@ -87,8 +112,27 @@ void MainWindow::ToggleFullscreen()
 	}
 }
 
+FrameContext MainWindow::GetFrameContext() const {
+	return { mSwapChain->GetCurrentBackBuffer(), mSwapChain->GetCurrentRTV() };
+}
+
 void MainWindow::Present() {
 	mSwapChain->Present();
+}
+
+void MainWindow::Clear() const
+{
+	mSwapChain->Clear(mClearColor);
+}
+
+void MainWindow::Show()
+{
+	::ShowWindow(GetHWND(), SW_SHOW);
+}
+
+void MainWindow::Hide()
+{
+	::ShowWindow(GetHWND(), SW_HIDE);
 }
 
 void MainWindow::OnResize(uint32_t width, uint32_t height) {

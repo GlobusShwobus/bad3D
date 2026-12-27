@@ -73,6 +73,10 @@ public:
         return mHeight;
     }
 
+    ID3D12Resource* GetID3D12Resource() const noexcept {
+        return mResource.GetID3D12Resource();
+    }
+
     D3D12_CPU_DESCRIPTOR_HANDLE DSV() const noexcept {
         return mDescriptor.GetHandle(0);
     }

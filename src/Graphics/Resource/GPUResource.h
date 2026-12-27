@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <d3d12.h>
 #include <wrl/client.h>
 
@@ -40,6 +42,10 @@ public:
 
     ID3D12Resource* GetID3D12Resource() const noexcept {
         return mResource.Get(); 
+    }
+
+    D3D12_GPU_VIRTUAL_ADDRESS GetGPUAddress() {
+        return mResource->GetGPUVirtualAddress();
     }
 
     bool IsNull() const noexcept {

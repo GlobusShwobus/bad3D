@@ -90,6 +90,8 @@ private:
 	int camY;
 	int camZ;
 
+	double mAge = 0;
+
 	DirectX::XMMATRIX mModelMatrix;
 	DirectX::XMMATRIX mViewMatrix;
 	DirectX::XMMATRIX mProjectionMatrix;
@@ -98,5 +100,127 @@ private:
 
 	Microsoft::WRL::ComPtr<ID3D12PipelineState> mPipelineState;
 
-	bool mRunning = false;
+	bool mInit = false;
 };
+
+/*
+std::vector<DemoCube2::VertexPosColor> DemoCube2::pyramid_vertex()
+{
+	return std::vector<VertexPosColor>{
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f) }, // 0 base
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 1.0f) }, // 1 base
+		{ DirectX::XMFLOAT3(1.0f, -1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 1.0f) }, // 2 base
+		{ DirectX::XMFLOAT3(1.0f, -1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 0.0f) }, // 3 base
+		{ DirectX::XMFLOAT3(0.0f,  1.0f,  0.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 1.0f) }  // 4 apex
+	};
+}
+
+std::vector<WORD> DemoCube2::pyramid_index()
+{
+	return std::vector<WORD>{
+		0, 3, 2, 0, 2, 1,
+			0, 1, 4,
+			1, 2, 4,
+			2, 3, 4,
+			3, 0, 4
+	};
+}
+
+std::vector<DemoCube2::VertexPosColor> DemoCube2::cube_vertex()
+{
+	return std::vector<VertexPosColor>{
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f) }, // 0
+		{ DirectX::XMFLOAT3(-1.0f,  1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 0.0f) }, // 1
+		{ DirectX::XMFLOAT3(1.0f,  1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 0.0f) }, // 2
+		{ DirectX::XMFLOAT3(1.0f, -1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 0.0f) }, // 3
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 1.0f) }, // 4
+		{ DirectX::XMFLOAT3(-1.0f,  1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 1.0f) }, // 5
+		{ DirectX::XMFLOAT3(1.0f,  1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 1.0f) }, // 6
+		{ DirectX::XMFLOAT3(1.0f, -1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 1.0f) }  // 7
+	};
+}
+
+std::vector<WORD> DemoCube2::cube_index()
+{
+	return std::vector<WORD>{
+		0, 1, 2, 0, 2, 3,
+		4, 6, 5, 4, 7, 6,
+		4, 5, 1, 4, 1, 0,
+		3, 2, 6, 3, 6, 7,
+		1, 5, 6, 1, 6, 2,
+		4, 0, 3, 4, 3, 7
+	};
+}
+
+std::vector<DemoCube2::VertexPosColor> DemoCube2::tetrahedron_vertex()
+{
+	return std::vector<VertexPosColor>{
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f) }, // 0
+		{ DirectX::XMFLOAT3(1.0f,  1.0f, -1.0f),  DirectX::XMFLOAT3(1.0f, 1.0f, 0.0f) }, // 1
+		{ DirectX::XMFLOAT3(1.0f, -1.0f,  1.0f),  DirectX::XMFLOAT3(1.0f, 0.0f, 1.0f) }, // 2
+		{ DirectX::XMFLOAT3(-1.0f,  1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 1.0f) }  // 3
+	};
+}
+
+std::vector<WORD> DemoCube2::tetrahedron_index()
+{
+	return std::vector<WORD>{
+		0, 1, 2,
+			0, 2, 3,
+			0, 3, 1,
+			1, 3, 2
+	};
+}
+
+std::vector<DemoCube2::VertexPosColor> DemoCube2::octahedron_vertex()
+{
+	return std::vector<VertexPosColor>{
+		{ DirectX::XMFLOAT3(0.0f, 1.0f, 0.0f), DirectX::XMFLOAT3(0.5f, 1.0f, 0.5f) }, // 0 top
+		{ DirectX::XMFLOAT3(1.0f,  0.0f,  0.0f), DirectX::XMFLOAT3(1.0f, 0.5f, 0.5f) }, // 1 +x
+		{ DirectX::XMFLOAT3(0.0f,  0.0f,  1.0f), DirectX::XMFLOAT3(0.5f, 0.5f, 1.0f) }, // 2 +z
+		{ DirectX::XMFLOAT3(-1.0f, 0.0f,  0.0f), DirectX::XMFLOAT3(0.0f, 0.5f, 0.5f) }, // 3 -x
+		{ DirectX::XMFLOAT3(0.0f,  0.0f, -1.0f), DirectX::XMFLOAT3(0.5f, 0.5f, 0.0f) }, // 4 -z
+		{ DirectX::XMFLOAT3(0.0f, -1.0f,  0.0f), DirectX::XMFLOAT3(0.5f, 0.0f, 0.5f) }  // 5 bottom
+	};
+}
+
+std::vector<WORD> DemoCube2::octahedron_index()
+{
+	return std::vector<WORD>{
+		0, 1, 2,
+			0, 2, 3,
+			0, 3, 4,
+			0, 4, 1,
+			5, 2, 1,
+			5, 3, 2,
+			5, 4, 3,
+			5, 1, 4
+	};
+}
+
+std::vector<DemoCube2::VertexPosColor> DemoCube2::prism_vertex()
+{
+	return std::vector<VertexPosColor>{
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f, -1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f) }, // 0 front-left
+		{ DirectX::XMFLOAT3(1.0f,  -1.0f, -1.0f), DirectX::XMFLOAT3(1.0f, 0.0f, 0.0f) }, // 1 front-right
+		{ DirectX::XMFLOAT3(0.0f,   1.0f, -1.0f), DirectX::XMFLOAT3(0.5f, 1.0f, 0.0f) }, // 2 front-top
+		{ DirectX::XMFLOAT3(-1.0f, -1.0f,  1.0f), DirectX::XMFLOAT3(0.0f, 0.0f, 1.0f) }, // 3 back-left
+		{ DirectX::XMFLOAT3(1.0f,  -1.0f,  1.0f), DirectX::XMFLOAT3(1.0f, 0.0f, 1.0f) }, // 4 back-right
+		{ DirectX::XMFLOAT3(0.0f,   1.0f,  1.0f), DirectX::XMFLOAT3(0.5f, 1.0f, 1.0f) }  // 5 back-top
+	};
+}
+
+std::vector<WORD> DemoCube2::prism_index()
+{
+	return std::vector<WORD>{
+		0, 2, 1,
+			3, 4, 5,
+			0, 1, 4,
+			0, 4, 3,
+			1, 2, 5,
+			1, 5, 4,
+			2, 0, 3,
+			2, 3, 5
+	};
+}
+*/

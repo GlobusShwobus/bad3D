@@ -37,7 +37,7 @@ public:
 
 	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE type) const;
 
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList1> CreateGraphicsCommandList(D3D12_COMMAND_LIST_TYPE type, D3D12_COMMAND_LIST_FLAGS flags = D3D12_COMMAND_LIST_FLAG_NONE, uint32_t node_mask = 0u) const;
+	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList2> CreateGraphicsCommandList(D3D12_COMMAND_LIST_TYPE type, D3D12_COMMAND_LIST_FLAGS flags = D3D12_COMMAND_LIST_FLAG_NONE, uint32_t node_mask = 0u) const;
 
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE type, uint32_t num_descriptors, bool shader_visible, uint32_t node_mask = 0u) const;
 

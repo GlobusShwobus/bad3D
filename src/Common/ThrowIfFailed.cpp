@@ -1,4 +1,4 @@
-#include "Graphics/Common/ThrowIfFailed.h"
+#include "Common/ThrowIfFailed.h"
 
 #include <format>
 #include <stdexcept>

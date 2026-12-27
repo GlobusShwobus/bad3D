@@ -8,12 +8,15 @@
 
 #include <Graphics/Engine/Device.h>
 
+// TODO:: the pipeline shit is not super good. I like the way D3D12 calls the steps, RS, OM, etc etc. I want that reflected as it is a lot simpler.
+
 class RootSignature;
 class GPUDescriptorStager;
 class DynamicUploadBuffer;
 class ResourceStateTracker;
 class CentralResourceStateTracker;
 class GPUResource;
+class DSVResource;
 
 class CommandList
 {
@@ -52,6 +55,19 @@ public:
 
 	void SetGraphicsRootSignature(const RootSignature& rootSignature);
 	void SetPipelineState(ID3D12PipelineState* pipelineState);
+	void SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY primitiveTopology);
+	void SetViewports(const std::vector<D3D12_VIEWPORT>& viewports);
+	void SetScissorRects(const std::vector<D3D12_RECT>& scissorRects);
+	void SetGraphics32BitConstants(uint32_t rootParameterIndex, uint32_t numConstants, const void* constants);
+	
+	// in the future should work with a resoruce type? so it would also transition the resource and track it
+	void SetIndexBuffer(D3D12_INDEX_BUFFER_VIEW view);
+	// in the future should work with a resoruce type? so it would also transition the resource and track it, also per all resources
+	void SetVertexBuffer(uint32_t startSlot, D3D12_VERTEX_BUFFER_VIEW view);
+
+
+	// function assumes RTV state has already changed, as i currently do in main window + application. idk what to make of it in the future
+	void SetRenderTarget(ID3D12Resource* rt, D3D12_CPU_DESCRIPTOR_HANDLE rtv, ID3D12Resource* ds, D3D12_CPU_DESCRIPTOR_HANDLE dsv);
 
 	void SetShaderResourceView(
 		uint32_t root_table_index,
@@ -63,6 +79,12 @@ public:
 		UINT numSubresources = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES);
 
 	void Draw(uint32_t vertex_count, uint32_t instance_count, uint32_t start_vertex, uint32_t start_instance);
+	void DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t startIndex, int32_t baseVertex, uint32_t startInstance);
+
+
+
+	void ClearDSV(const DSVResource& dsv, D3D12_CLEAR_FLAGS clearFlags, float depth = 1.0f, uint8_t stencil = 0);
+	void ClearRTV(ID3D12Resource* rt, D3D12_CPU_DESCRIPTOR_HANDLE rtv, const float clear_color[4]);
 
 	void SetDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE type, ID3D12DescriptorHeap* heap) {
 		if (mDescriptorHeaps[type] != heap) {
@@ -74,7 +96,7 @@ public:
 	void Close();
 	void CloseAndResolve(ID3D12GraphicsCommandList* pending_command_list, CentralResourceStateTracker& global_state_map);
 
-	~CommandList() = default;
+	~CommandList();
 
 protected:
 

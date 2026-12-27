@@ -27,9 +27,6 @@
     <ClCompile Include="src\Graphics\Engine\CommandQueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Demo\temp\DemoCube2.cpp">
-      <Filter>demos</Filter>
-    </ClCompile>
     <ClCompile Include="src\Graphics\Engine\SwapChain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -76,9 +73,6 @@
     </ClInclude>
     <ClInclude Include="src\Demo\Mesh.h">
       <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Demo\temp\DemoCube2.h">
-      <Filter>demos</Filter>
     </ClInclude>
     <ClInclude Include="src\Graphics\Resource\IndexView.h">
       <Filter>Header Files</Filter>

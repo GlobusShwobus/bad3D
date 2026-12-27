@@ -78,7 +78,7 @@ public:
 
     explicit DynamicUploadBuffer(Device& device, PageSize page_size = _2MB);
 
-    ~DynamicUploadBuffer() = default;
+    ~DynamicUploadBuffer();
 
     uint64_t GetPageSizeInBytes() const noexcept {
         return mPageSize;

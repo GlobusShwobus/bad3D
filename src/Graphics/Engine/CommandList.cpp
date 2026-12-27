@@ -9,7 +9,7 @@
 #include "Graphics/Pipeline/RootSignature.h"
 #include "Graphics/Resource/ResourceState.h"
 #include "Graphics/Resource/GPUResource.h"
-#include "Graphics/Resource/GPUResourceAlloc.h"
+#include "Graphics/Resource/DSVResource.h"
 #include "Graphics/Resource/DynamicUploadBuffer.h"
 
 #include "Graphics/Resource/CentralResourceStateTracker.h"
@@ -217,10 +217,10 @@ public:
 	}
 
 	void CommitForDraw(CommandList& commandList) {
-		CommitStagedDescriptors(commandList, &ID3D12GraphicsCommandList::SetGraphicsRootDescriptorTable);
+		CommitStagedDescriptors(commandList, &ID3D12GraphicsCommandList2::SetGraphicsRootDescriptorTable);
 	}
 	void CommitForDispatch(CommandList& commandList) {
-		CommitStagedDescriptors(commandList, &ID3D12GraphicsCommandList::SetComputeRootDescriptorTable);
+		CommitStagedDescriptors(commandList, &ID3D12GraphicsCommandList2::SetComputeRootDescriptorTable);
 	}
 
 	D3D12_GPU_DESCRIPTOR_HANDLE CopyDescriptor(CommandList& commandList, D3D12_CPU_DESCRIPTOR_HANDLE cpu_descriptor) {
@@ -309,7 +309,7 @@ public:
 
 private:
 
-	void CommitStagedDescriptors(CommandList& commandList, std::function<void(ID3D12GraphicsCommandList*, UINT, D3D12_GPU_DESCRIPTOR_HANDLE)> setfunc)
+	void CommitStagedDescriptors(CommandList& commandList, std::function<void(ID3D12GraphicsCommandList2*, UINT, D3D12_GPU_DESCRIPTOR_HANDLE)> setfunc)
 	{
 		if (!mRootSignatureParsed)
 			throw std::runtime_error{ "operations without parsing a root signature are invalid" };
@@ -530,7 +530,7 @@ void CommandList::CopyBuffer(ID3D12Resource* dest, UINT64 dest_offset, const voi
 	const auto upload = mUploadBuffer->Allocate(size, 16);
 	std::memcpy(upload.MappedCPUAddress(), data, size);
 
-	TransitionBarrier(dest, D3D12_RESOURCE_STATE_COPY_DEST, false);
+	TransitionBarrier(dest, D3D12_RESOURCE_STATE_COPY_DEST);
 	FlushResourceBarriers();
 
 	mID3D12CommandList->CopyBufferRegion(dest, dest_offset, upload.GetID3D12Resource(), upload.GetOffsetInResource(), size);
@@ -579,6 +579,55 @@ void CommandList::SetPipelineState(ID3D12PipelineState* pipelineState)
 	}
 }
 
+void CommandList::SetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY primitiveTopology)
+{
+	mID3D12CommandList->IASetPrimitiveTopology(primitiveTopology);
+}
+
+void CommandList::SetViewports(const std::vector<D3D12_VIEWPORT>& viewports)
+{
+	assert(viewports.size() < D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE);
+	mID3D12CommandList->RSSetViewports(static_cast<UINT>(viewports.size()), viewports.data());
+}
+
+void CommandList::SetScissorRects(const std::vector<D3D12_RECT>& scissorRects)
+{
+	assert(scissorRects.size() < D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE);
+	mID3D12CommandList->RSSetScissorRects(static_cast<UINT>(scissorRects.size()), scissorRects.data());
+}
+
+void CommandList::SetGraphics32BitConstants(uint32_t rootParameterIndex, uint32_t numConstants, const void* constants)
+{
+	mID3D12CommandList->SetGraphicsRoot32BitConstants(rootParameterIndex, numConstants, constants, 0);
+}
+
+void CommandList::SetIndexBuffer(D3D12_INDEX_BUFFER_VIEW view) {
+	mID3D12CommandList->IASetIndexBuffer(&view);
+}
+
+void CommandList::SetVertexBuffer(uint32_t startSlot, D3D12_VERTEX_BUFFER_VIEW view) {
+	mID3D12CommandList->IASetVertexBuffers(startSlot, 1, &view);
+}
+
+
+void CommandList::SetRenderTarget(ID3D12Resource* rt, D3D12_CPU_DESCRIPTOR_HANDLE rtv, ID3D12Resource* ds, D3D12_CPU_DESCRIPTOR_HANDLE dsv) 
+{
+	assert(rt);
+
+	TransitionBarrier(rt, D3D12_RESOURCE_STATE_RENDER_TARGET);
+	TrackResource(rt);
+
+	D3D12_CPU_DESCRIPTOR_HANDLE* pDSV = nullptr;
+	if (ds) {
+		pDSV = &dsv;
+		TransitionBarrier(ds, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+		TrackResource(ds);
+	}
+	FlushResourceBarriers();
+
+	mID3D12CommandList->OMSetRenderTargets(1, &rtv, FALSE, pDSV);
+}
+
 void CommandList::SetShaderResourceView(
 	uint32_t root_table_index,
 	uint32_t offset_in_root_table,
@@ -610,6 +659,35 @@ void CommandList::Draw(uint32_t vertex_count, uint32_t instance_count, uint32_t 
 	mID3D12CommandList->DrawInstanced(vertex_count, instance_count, start_vertex, start_instance);
 }
 
+void CommandList::DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t startIndex, int32_t baseVertex, uint32_t startInstance)
+{
+	FlushResourceBarriers();
+
+	for (int i = 0; i < STAGER_COUNT; ++i)
+		mGPUDescriptorSagers[i]->CommitForDraw(*this);
+
+	mID3D12CommandList->DrawIndexedInstanced(indexCount, instanceCount, startIndex, baseVertex, startInstance);
+}
+
+void CommandList::ClearDSV(const DSVResource& dsv, D3D12_CLEAR_FLAGS clearFlags, float depth, uint8_t stencil)
+{
+	assert(dsv.GetID3D12Resource());
+
+	TransitionBarrier(dsv.GetID3D12Resource(), D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, true);
+	mID3D12CommandList->ClearDepthStencilView(dsv.DSV(), clearFlags, depth, stencil, 0, nullptr);
+
+	TrackResource(dsv.GetID3D12Resource());
+}
+
+void CommandList::ClearRTV(ID3D12Resource* rt, D3D12_CPU_DESCRIPTOR_HANDLE rtv, const float clear_color[4]) {
+	assert(rt);
+
+	TransitionBarrier(rt, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, true);
+	mID3D12CommandList->ClearRenderTargetView(rtv, clear_color, 0, nullptr);
+
+	TrackResource(rt);
+}
+
 void CommandList::Close() {
 	FlushResourceBarriers();
 	ThrowIfFailed(mID3D12CommandList->Close());
@@ -628,6 +706,8 @@ void CommandList::CloseAndResolve(ID3D12GraphicsCommandList* pending_command_lis
 	// commit final states to global
 	mResourceStateTracker->CommitFinalKnownStatesToGlobal(global_state_map);
 }
+
+CommandList::~CommandList() = default;
 
 void CommandList::TrackResource(ID3D12Object* object) {
 	mTrackedObjects.push_back(object);

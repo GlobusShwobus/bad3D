@@ -101,6 +101,16 @@ SwapChain::~SwapChain()
 	mEngine.Flush();
 }
 
+void SwapChain::Clear(const float clear_color[4])
+{
+	auto& queue = mEngine.GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);
+	auto list = queue.GetCommandList();
+	
+	list->ClearRTV(mRenderTargets[mCurrentBBIndex].Get(), mRenderTargetDescRange.GetHandle(mCurrentBBIndex), clear_color);
+
+	queue.SubmitCommandList(std::move(list));
+}
+
 uint64_t SwapChain::Present()
 {
 	auto& queue = mEngine.GetCommandQueue(D3D12_COMMAND_LIST_TYPE_DIRECT);

@@ -9,14 +9,18 @@
 #include "Common/SystemClock.h"
 #include "Demo/MainWindow.h"
 
+
+#include "Demo/Demo.h"
+
 class Application {
 
 public:
 
 	Application()
 		:mGFX(false)
-		, mMainWindow(mGFX)
+		, mMainWindow(mGFX, 1280,720)
 	{
+		mMainWindow.Show();
 	}
 
 	// MAY BE OVERKILL. SEPARATE PEEK MESSAGE AND SCENE RUN? ALL DEPENDS ON THE TRUE PURPOSE OF APP
@@ -25,7 +29,7 @@ public:
 		bool is_running = true;
 		while (is_running) {
 			MSG msg = {};
-			while (::PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE) && msg.message != WM_QUIT) {
+			while (::PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
 				if (msg.message == WM_QUIT) {
 					is_running = false;
 					break;
@@ -37,9 +41,11 @@ public:
 			if (!is_running)
 				break;
 
+			mMainWindow.Clear();
+
 			if (mCurrentScene) {
 				mCurrentScene->Update(mClock.Delta());
-				mCurrentScene->Render();
+				mCurrentScene->Render(mMainWindow.GetFrameContext());
 			}
 
 			mMainWindow.Present();
@@ -47,15 +53,25 @@ public:
 	}
 
 
-	void SetScene(IScene* scene) {
-		// TODO: maybe create scene by name or something instead because i need to LoadContent/Unload
-		if (scene) {
-			
-			mCurrentScene = scene;
-			//std::string name = scene->Name();
-			//mScenes[name] = std::move(scene);
-		}
+	//void SetScene(IScene* scene) {
+	//	// TODO: maybe create scene by name or something instead because i need to LoadContent/Unload
+	//	if (scene) {
+	//		
+	//		mCurrentScene = scene;
+	//		//std::string name = scene->Name();
+	//		//mScenes[name] = std::move(scene);
+	//	}
+	//}
+
+	// temp for demo or idk how it will work out...
+	void CreateScene() {
+		mCurrentScene = std::make_unique<CUBE>(mGFX, mMainWindow.GetClientWidth(), mMainWindow.GetClientHeight());
 	}
+
+	void DestroyScene() {
+		mCurrentScene.reset();
+	}
+
 
 protected:
 
@@ -69,5 +85,5 @@ private:
 	MainWindow mMainWindow;
 	Clock mClock;
 	//std::unordered_map<std::string, std::unique_ptr<IScene>> mScenes;
-	IScene* mCurrentScene = nullptr;
+	std::unique_ptr<IScene> mCurrentScene = nullptr;
 };

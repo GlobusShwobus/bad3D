@@ -145,8 +145,8 @@ Microsoft::WRL::ComPtr<ID3D12CommandAllocator> Device::CreateCommandAllocator(D3
 	return allocator;
 }
 
-Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList1> Device::CreateGraphicsCommandList(D3D12_COMMAND_LIST_TYPE type, D3D12_COMMAND_LIST_FLAGS flags, uint32_t node_mask) const {
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList1> command_list;
+Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList2> Device::CreateGraphicsCommandList(D3D12_COMMAND_LIST_TYPE type, D3D12_COMMAND_LIST_FLAGS flags, uint32_t node_mask) const {
+	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList2> command_list;
 
 	ThrowIfFailed(
 		mDevice->CreateCommandList1(node_mask, type, flags, IID_PPV_ARGS(&command_list))
