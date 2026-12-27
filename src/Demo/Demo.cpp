@@ -27,6 +27,7 @@ void CUBE::Update(double delta)
 {
     if (mInit) {
         mAge += delta;
+        UpdateCamera();
 
         // update the model matrix
         float angle = static_cast<float>(mAge * 90.0);
@@ -115,12 +116,6 @@ void CUBE::OnEvent(const Event& event)
         break;
     case Event::Type::KEY_DOWN:
         mKb.Set(event.key.key, true);
-        if (event.key.key == Key::F11 && !event.key.repeat)
-        {
-            // not possible here
-            // mFullscreen = !mFullscreen;
-            // mWindow->toggle_fullscreen(mFullscreen);
-        }
         break;
 
     case Event::Type::KEY_UP:

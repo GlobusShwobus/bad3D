@@ -1,8 +1,6 @@
 1.1 SwapChain's render target format must be the same as PSO RTVFormats. I am currently missing get RTVFormat in the SwapChain.
 	However the better approach may be RTResource class. Depends how it evolves. Both might end up true though.
 
-2.5. In toggle_fullscreen in fullscreen option it queries the monitor where the display is. Either cut it and move it elsewhere or idk.
-
 3.1. CPUDescriptorAllocator allocate method uses a little bit of trust me logic. Which is fine but is worth remembering.
 3.2 Clock/Timer moved to engine and runs as just a clock, no such thing as clock state
 
