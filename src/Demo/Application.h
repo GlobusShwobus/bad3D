@@ -66,9 +66,11 @@ public:
 	// temp for demo or idk how it will work out...
 	void CreateScene() {
 		mCurrentScene = std::make_unique<CUBE>(mGFX, mMainWindow.GetClientWidth(), mMainWindow.GetClientHeight());
+		mMainWindow.SetScene(mCurrentScene.get());
 	}
 
 	void DestroyScene() {
+		mMainWindow.SetScene(nullptr);
 		mCurrentScene.reset();
 	}
 

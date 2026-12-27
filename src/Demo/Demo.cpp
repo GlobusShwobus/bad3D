@@ -102,6 +102,7 @@ void CUBE::OnResize(uint32_t width, uint32_t height)
     mDepthBuffer.Resize(width, height);
 
     mViewport = { 0.0f, 0.0f, float(width), float(height), 0.0f, 1.0f };
+    mScissorRect = D3D12_RECT(0, 0, LONG(width), LONG(height));
     // also rebuild the projection here if it isn't done every frame
 }
 
