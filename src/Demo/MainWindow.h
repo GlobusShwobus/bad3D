@@ -51,7 +51,15 @@ protected:
 	void OnResize(uint32_t width, uint32_t height) override;
 
 	void OnEvent(const Event& event) override {
-		IWin32Window::OnEvent(event); // scene still sees it
+		if (event.type == Event::Type::KEY_DOWN &&
+			event.key.key == Key::F11 && !event.key.repeat)
+		{
+			ToggleFullscreen();
+			return;             // consumed, the scene doesn't need it
+		}
+
+		IWin32Window::OnEvent(event); // scene still sees everything else
+
 		if (event.type == Event::Type::WINDOW_DESTROY)
 			PostQuitMessage(0);       // or count open windows first
 	}

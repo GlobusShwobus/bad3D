@@ -46,6 +46,9 @@ void CommandQueue::SubmitCommandList(std::unique_ptr<CommandList> list) {
 	if (!list)
 		throw std::invalid_argument("nullptr");
 
+	if (list->GetCommandListType() != mType)
+		throw std::invalid_argument{ "invalid command list type" };
+
 	std::lock_guard lock(mSubmitListLock);
 	mSubmissions.push_back(std::move(list));
 }

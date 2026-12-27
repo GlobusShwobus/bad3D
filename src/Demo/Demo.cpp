@@ -117,6 +117,7 @@ void CUBE::OnEvent(const Event& event)
         mKb.Set(event.key.key, true);
         if (event.key.key == Key::F11 && !event.key.repeat)
         {
+            // not possible here
             // mFullscreen = !mFullscreen;
             // mWindow->toggle_fullscreen(mFullscreen);
         }
